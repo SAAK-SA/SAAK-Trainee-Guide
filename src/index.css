@@ -9,27 +9,22 @@
     scroll-behavior: smooth;
     scroll-padding-top: var(--nav-height);
     -webkit-text-size-adjust: 100%;
+    background: var(--saak-ground);
   }
 
   body {
-    @apply bg-neutralx-0 text-navy-900 font-sans text-body antialiased;
+    @apply bg-ground text-navy-900 font-sans text-body antialiased;
     overflow-x: hidden;
   }
 
-  /* Arabic gets its own face and a slightly larger optical size. */
+  /* Arabic face — slightly larger optical size and relaxed leading. */
   [dir='rtl'] body {
     @apply font-arabic;
-    font-size: 1.05rem;
+    font-size: 1.0625rem;
     line-height: 1.78;
-    letter-spacing: 0;
   }
 
-  /* h1-h4 inherit color from their parent so components can set the tone
-     (dark navy on light plates, white on navy). */
-  h1,
-  h2,
-  h3,
-  h4 {
+  h1, h2, h3, h4 {
     text-wrap: balance;
     color: inherit;
   }
@@ -45,17 +40,12 @@
     border-radius: 4px;
   }
 
-  .on-dark :focus-visible {
-    outline-color: var(--saak-green-400);
-    outline-offset: 3px;
-  }
-
   ::selection {
-    background: var(--green-a30);
+    background: var(--green-a24);
     color: var(--saak-navy-900);
   }
 
-  img {
+  img, svg {
     max-width: 100%;
   }
 }
@@ -65,34 +55,31 @@
     @apply mx-auto w-full max-w-shell px-gutter;
   }
 
-  /* Section rhythm — matches SAAK Team's alternating light/cream backgrounds. */
-  .section-pad {
-    @apply py-section;
-  }
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  /* Editorial eyebrow label */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-label uppercase text-green;
   }
 
-  .ps-gutter {
-    padding-inline-start: var(--space-gutter);
+  /* Hairline rule that reads as a drawn engineering line */
+  .hair {
+    @apply block h-px w-full origin-left bg-navy-900/10;
+  }
+  .on-dark .hair {
+    @apply bg-white/15;
   }
 
-  .pe-gutter {
-    padding-inline-end: var(--space-gutter);
+  /* Tight numeric monospaced tag */
+  .chapter-tag {
+    @apply font-mono text-label uppercase text-navy-900/60;
+  }
+  .on-dark .chapter-tag {
+    @apply text-white/60;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;

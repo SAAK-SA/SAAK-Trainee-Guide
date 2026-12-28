@@ -21,10 +21,15 @@ export default defineConfig({
   build: {
     target: 'es2020',
     cssCodeSplit: true,
+    chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
         manualChunks: {
           react: ['react', 'react-dom'],
+          // Three.js + its React wrappers live in their own chunk so the
+          // reader downloads them in parallel with the rest of the app.
+          three: ['three', '@react-three/fiber', '@react-three/drei'],
+          gsap: ['gsap'],
         },
       },
     },

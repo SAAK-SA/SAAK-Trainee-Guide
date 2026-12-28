@@ -1,70 +1,64 @@
 /**
- * SAAK design tokens — CSS custom properties.
- * Mirrors tailwind.config.ts so raw CSS and inline styles consume the same
- * values as the utility classes.
+ * SAAK design tokens — mirror of tailwind.config.ts.
+ * Palette tuned for a restrained, editorial, industrial look: deep navy,
+ * engineering green, ivory ground, pale ice surface.
  */
 :root {
-  /* Brand palette — navy + green */
-  --saak-navy: #14396b;
-  --saak-navy-700: #102e57;
-  --saak-navy-800: #0c2342;
-  --saak-navy-900: #08182d;
-  --saak-navy-950: #050f1d;
-  --saak-green: #12a150;
-  --saak-green-400: #3cbd74;
-  --saak-green-600: #0d8442;
-  --saak-green-700: #0b6936;
+  /* Brand */
+  --saak-navy:         #193D70;
+  --saak-navy-700:     #132F56;
+  --saak-navy-800:     #0D213D;
+  --saak-navy-900:     #07182F; /* industrial dark navy */
+  --saak-navy-950:     #040D1C;
+  --saak-green:        #05875D;
+  --saak-green-400:    #2EA97C;
+  --saak-green-600:    #046D4B;
+  --saak-green-700:    #03573C;
 
-  /* Neutrals */
-  --saak-white: #ffffff;
-  --saak-cream-50: #faf8f4;
-  --saak-cream-100: #f3efe6;
-  --saak-gray-100: #f4f6f8;
-  --saak-gray-200: #e4e8ee;
-  --saak-gray-300: #cdd4de;
-  --saak-gray-500: #6b7686;
-  --saak-gray-900: #16202e;
+  /* Grounds */
+  --saak-ground:       #FAFAF8;
+  --saak-ground-alt:   #F2F5F7;
+  --saak-ground-300:   #E6EBEF;
+  --saak-ground-500:   #8F9AA6;
+  --saak-ground-700:   #3B4350;
+  --saak-ground-900:   #0E131C;
 
-  /* Transparent brand tints */
-  --navy-a08: rgba(20, 57, 107, 0.08);
-  --navy-a14: rgba(20, 57, 107, 0.14);
-  --green-a12: rgba(18, 161, 80, 0.12);
-  --green-a20: rgba(18, 161, 80, 0.2);
-  --green-a30: rgba(18, 161, 80, 0.3);
-  --white-a08: rgba(255, 255, 255, 0.08);
-  --white-a16: rgba(255, 255, 255, 0.16);
+  --saak-white:        #ffffff;
 
-  /* Glass */
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.5);
+  /* Alpha tints — used in overlays, hairlines, rims */
+  --navy-a08:          rgba(7, 24, 47, 0.08);
+  --navy-a16:          rgba(7, 24, 47, 0.16);
+  --navy-a40:          rgba(7, 24, 47, 0.40);
+  --navy-a72:          rgba(7, 24, 47, 0.72);
+  --green-a12:         rgba(5, 135, 93, 0.12);
+  --green-a24:         rgba(5, 135, 93, 0.24);
+  --white-a08:         rgba(255, 255, 255, 0.08);
+  --white-a16:         rgba(255, 255, 255, 0.16);
 
-  /* Spacing rhythm */
-  --space-gutter: 1.25rem;
-  --space-section: 5rem;
-  --space-section-sm: 3.5rem;
+  /* Rhythm */
+  --space-gutter:      1.5rem;
+  --space-chapter:     6rem;
+  --nav-height:        72px;
 
   /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 180ms;
-  --dur-base: 320ms;
-  --dur-slow: 600ms;
-
-  /* Chrome */
-  --nav-height: 76px;
+  --ease-editorial:    cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-quartet:      cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-fast:          220ms;
+  --dur-base:          420ms;
+  --dur-slow:          820ms;
 }
 
 @media (min-width: 768px) {
   :root {
-    --space-gutter: 2rem;
-    --space-section: 6rem;
-    --space-section-sm: 4rem;
+    --space-gutter:    2.5rem;
+    --space-chapter:   8rem;
   }
 }
 
 @media (min-width: 1280px) {
   :root {
-    --space-gutter: 3rem;
-    --space-section: 7.5rem;
-    --space-section-sm: 5rem;
+    --space-gutter:    4rem;
+    --space-chapter:   10rem;
+    --nav-height:      80px;
   }
 }
