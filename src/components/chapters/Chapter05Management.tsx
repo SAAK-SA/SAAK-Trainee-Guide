@@ -152,17 +152,6 @@ export function Chapter05Management() {
     >
       {/* HERO */}
       <div className="relative flex min-h-[100svh] w-full items-center overflow-hidden">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute top-[14vh] select-none font-sans font-semibold leading-none text-navy-900/6',
-            isRTL ? 'left-[6vw]' : 'right-[6vw]',
-          )}
-          style={{ fontSize: 'min(40vw, 500px)', letterSpacing: '-0.05em' }}
-        >
-          {chapter.index}
-        </span>
-
         <div className="shell relative z-10 grid flex-1 items-center gap-12 pt-[calc(var(--nav-height)+16px)] pb-[80px] lg:grid-cols-12">
           <div className={cn('order-1 lg:col-span-6', isRTL ? 'lg:order-2' : 'lg:order-1')}>
             <HeroSlot model="models/laptop.glb" label="Training laptop" tone="ivory" heightClass="h-[62vh]" />

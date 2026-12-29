@@ -109,3 +109,11 @@
     }
   }
 }
+
+@keyframes floor-plan-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.floor-plan-pulse {
+  animation: floor-plan-pulse 2.2s ease-in-out infinite;
+}

@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
-import { ABOUT, VISION } from '@/data/content';
+import { ABOUT, VISION, LEADERSHIP } from '@/data/content';
 import { cn } from '@/lib/cn';
 import { HeroSlot } from '@/r3f/HeroSlot';
 import { Beats } from './Beats';
@@ -69,6 +69,49 @@ export function Chapter01Welcome() {
           <ArrowDown className="h-4 w-4 animate-bounce" strokeWidth={1.8} aria-hidden="true" />
           <span>{t({ en: 'Scroll', ar: 'مرّر للمتابعة' })}</span>
         </a>
+      </div>
+
+      {/* LEADERSHIP — CEO welcome */}
+      <div id={`${chapter.id}-leadership`} className="bg-ground-200 pb-24 pt-20">
+        <div className="shell">
+          <span className="chapter-tag">{t(LEADERSHIP.eyebrow)}</span>
+          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">
+            {t(LEADERSHIP.subtitle)}
+          </h3>
+          <span className="hair mt-8" />
+
+          <div className="mt-12 grid items-start gap-10 lg:grid-cols-12">
+            <figure className={cn('order-1 flex flex-col items-center gap-4 lg:col-span-4', isRTL ? 'lg:order-2' : 'lg:order-1')}>
+              <div className="relative overflow-hidden rounded-md bg-navy-900/8" style={{ aspectRatio: '4/5', width: '100%', maxWidth: 360 }}>
+                <img
+                  src={`${import.meta.env.BASE_URL}${LEADERSHIP.photo}`}
+                  alt={t(LEADERSHIP.name)}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="text-center">
+                <p className="chapter-tag text-green">{t(LEADERSHIP.roleLabel)}</p>
+                <p className="mt-2 text-h3 text-navy-900">{t(LEADERSHIP.name)}</p>
+              </figcaption>
+            </figure>
+
+            <blockquote className={cn('order-2 lg:col-span-8', isRTL ? 'lg:order-1' : 'lg:order-2')}>
+              <svg aria-hidden="true" width="40" height="30" viewBox="0 0 40 30" fill="none" className="text-green/60">
+                <path d="M0 30V18C0 9 5 2 14 0L16 4C10 6 7 11 7 18H16V30H0ZM24 30V18C24 9 29 2 38 0L40 4C34 6 31 11 31 18H40V30H24Z" fill="currentColor" />
+              </svg>
+              <p className="mt-6 text-lead leading-[1.9] text-navy-900/85" style={{ fontSize: '1.2rem' }}>
+                {t(LEADERSHIP.message)}
+              </p>
+              <footer className="mt-8 flex items-center gap-3">
+                <span aria-hidden="true" className="h-px w-10 bg-green" />
+                <cite className="not-italic text-small font-semibold text-navy-900/70">
+                  {t(LEADERSHIP.name)} · {t(LEADERSHIP.roleLabel)}
+                </cite>
+              </footer>
+            </blockquote>
+          </div>
+        </div>
       </div>
 
       {/* ABOUT — who we are */}

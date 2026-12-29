@@ -117,18 +117,41 @@ export interface ListItem {
   text: Localized;
 }
 
+/* ── Leadership Message (CEO) ─────────────────────────────────────────── */
+
+export const LEADERSHIP = {
+  eyebrow: { en: 'A Word from Leadership', ar: 'كلمة من القيادة' } satisfies Localized,
+  subtitle: {
+    en: 'A welcome message from the CEO',
+    ar: 'رسالة ترحيب من الرئيس التنفيذي',
+  } satisfies Localized,
+  roleLabel: {
+    en: 'Chief Executive Officer',
+    ar: 'الرئيس التنفيذي',
+  } satisfies Localized,
+  name: {
+    en: 'ENG. Tariq Alshehri',
+    ar: 'م. طارق الشهري',
+  } satisfies Localized,
+  photo: 'images/tariq.png',
+  message: {
+    en: 'Welcome to SAAK International, where we believe people are our greatest asset and the secret to our distinction. Since our founding, we have built a team of highly skilled professionals who share our passion for innovation and the pursuit of leadership. You are now part of this ambitious journey, and I am confident your skills will add real value to our path.',
+    ar: 'أهلاً بك في ساك الدولية، حيث نؤمن بأن العنصر البشري هو ركيزتنا الأساسية وسر تميّزنا. منذ تأسيس الشركة، حرصنا على بناء فريق من الكفاءات العالية الذين يشاركوننا شغف الابتكار والسعي نحو الريادة. أنت اليوم جزء من هذا المشروع الطموح، وأنا على ثقة أن مهاراتك ستُضيف قيمة حقيقية لمسيرتنا.',
+  } satisfies Localized,
+} as const;
+
 /* ── About (02) ────────────────────────────────────────────────────────── */
 
 export const ABOUT = {
   eyebrow: { en: 'SECTION 02 · ABOUT SAAK INTERNATIONAL', ar: 'القسم ٠٢ · عن ساك الدولية' } satisfies Localized,
   title: { en: 'Who we are.', ar: 'من نحن.' } satisfies Localized,
   lead: {
-    en: 'SAAK International is a Saudi company specializing in electronics and engineering, with activities covering design, manufacturing, assembly, repair, and maintenance of precision electronic systems.',
-    ar: 'ساك الدولية شركة سعودية متخصصة في مجالات الإلكترونيات والهندسة، وتشمل أنشطتها التصميم والتصنيع والتجميع، إضافة إلى خدمات الإصلاح والصيانة للأنظمة الإلكترونية الدقيقة.',
+    en: 'SAAK International was founded by an elite group of specialists in engineering, technical and administrative fields, whose efforts have established the company as a leading Saudi name applying international quality standards in precision electronic systems.',
+    ar: 'تأسست شركة ساك الدولية على يد نخبة من الخبراء المتخصصين في المجالات الهندسية والفنية والإدارية، وكان لجهودهم دور بارز في تعزيز مكانة الشركة كشركة سعودية رائدة تطبق أعلى معايير الجودة العالمية في تنفيذ الأنظمة الإلكترونية الدقيقة.',
   } satisfies Localized,
   body: {
-    en: 'We are committed to delivering integrated solutions with high quality and precision, while supporting national talent development and the growth of Saudi Arabia’s electronics and technology sector.',
-    ar: 'نسعى إلى تقديم حلول متكاملة بجودة ودقة عالية، مع دعم تطوير الكفاءات الوطنية والمساهمة في نمو قطاع الإلكترونيات والتكنولوجيا في المملكة.',
+    en: "The company's activities span design, manufacturing and assembly, alongside repair and maintenance services with industrial partners worldwide — a distinguished contributor to the localisation and growth of the Saudi electronics and technology industry.",
+    ar: 'تتنوع أنشطة الشركة لتشمل التصميم والتصنيع والتجميع، إضافة إلى خدمات الإصلاح والصيانة بالتعاون مع شركائها الصناعيين على مستوى العالم — وأصبحت رمزاً متميزاً ومن أبرز المساهمين في تطوير وتوطين صناعة الإلكترونيات والتكنولوجيا في المملكة.',
   } satisfies Localized,
   areasTitle: { en: 'Areas of Work', ar: 'مجالات العمل' } satisfies Localized,
   areas: [

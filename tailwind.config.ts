@@ -67,9 +67,9 @@ const config: Config = {
         h2:            ['clamp(1.45rem, 2.4vw, 1.85rem)',{ lineHeight: '1.25', letterSpacing: '-0.01em',  fontWeight: '600' }],
         h3:            ['1.15rem',                        { lineHeight: '1.35', letterSpacing: '-0.005em', fontWeight: '600' }],
         lead:          ['clamp(1.1rem, 1.3vw, 1.3rem)',  { lineHeight: '1.6', letterSpacing: '0em' }],
-        body:          ['1rem',                           { lineHeight: '1.7' }],
-        small:         ['0.875rem',                       { lineHeight: '1.55' }],
-        label:         ['0.75rem',                        { lineHeight: '1.3', letterSpacing: '0.18em', fontWeight: '500' }],
+        body:          ['1.0625rem',                      { lineHeight: '1.75' }],
+        small:         ['0.9375rem',                      { lineHeight: '1.6' }],
+        label:         ['0.8125rem',                      { lineHeight: '1.35', letterSpacing: '0.16em', fontWeight: '600' }],
       },
       spacing: {
         gutter: 'var(--space-gutter)',

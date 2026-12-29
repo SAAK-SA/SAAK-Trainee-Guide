@@ -25,17 +25,6 @@ export function Chapter04Safety() {
     >
       {/* HERO */}
       <div className="relative flex min-h-[100svh] w-full items-center overflow-hidden">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute top-[22vh] select-none font-sans font-semibold leading-none text-navy-900/8',
-            isRTL ? 'left-[6vw]' : 'right-[6vw]',
-          )}
-          style={{ fontSize: 'min(40vw, 500px)', letterSpacing: '-0.05em' }}
-        >
-          {chapter.index}
-        </span>
-
         <div className="shell relative z-10 grid flex-1 items-center gap-10 pt-[calc(var(--nav-height)+16px)] pb-[80px] lg:grid-cols-12 lg:gap-6">
           <div className={cn('order-1 lg:col-span-7', isRTL ? 'lg:order-2' : 'lg:order-1')}>
             <HeroSlot model="models/safety.glb" label="Safety helmet + glasses" tone="ice" heightClass="h-[70vh]" />
