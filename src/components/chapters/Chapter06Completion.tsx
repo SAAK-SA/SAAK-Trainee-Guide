@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { ArrowRight, ArrowLeft, Check, FileText, Send } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { ACKNOWLEDGEMENT } from '@/data/content';
-import { REDESIGN_UI } from '@/data/chapters';
+import { ACKNOWLEDGEMENT, COMPLETION, CONTACT } from '@/data/content';
+import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { cn } from '@/lib/cn';
+import { HeroSlot } from '@/r3f/HeroSlot';
+import { Points, Facts } from './Beats';
+
+const chapter = CHAPTERS[5];
 
 /**
  * Where the trainee's acknowledgement is sent — kept identical to the
- * production endpoint in src/components/sections/Acknowledgement.tsx so
- * form submissions during redesign preview still land in the same
- * Google Sheet.
+ * production endpoint so submissions during the redesign preview still
+ * land in the same Google Sheet.
  */
 const FORM_ENDPOINT =
   'https://script.google.com/macros/s/AKfycbyKZzVcOFKx_eHuXEC5NuLBLdHuDxLy36_5sYarG0a5GobXcxE6m6yKpKr2M-lVn2si/exec';
@@ -19,11 +22,13 @@ const REGULATIONS_URL = 'work-regulations.pdf';
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
 /**
- * Chapter 06 — Completion & Resources.
+ * Chapter 06 — Training Completion & Resources.
  *
- * Editorial variant of the production Acknowledgement form. Same Google
- * Apps Script endpoint, same bilingual copy, same regulations link —
- * restyled with the redesign's ivory/navy/green palette.
+ * Three stops:
+ *   - COMPLETION   : the five things to do before your training ends.
+ *   - CONTACT      : the training coordinator — real name, phone, email.
+ *   - ACKNOWLEDGEMENT : the Google Sheets form the production site uses,
+ *                       with the exact same endpoint and payload.
  */
 export function Chapter06Completion() {
   const { t, locale, isRTL } = useLanguage();
@@ -59,8 +64,6 @@ export function Chapter06Completion() {
     try {
       setStatus('submitting');
       setErrorMessage('');
-      // Apps Script Web Apps don't return CORS headers; no-cors lets
-      // the POST land without letting us read the response.
       await fetch(FORM_ENDPOINT, {
         method: 'POST',
         mode: 'no-cors',
@@ -78,143 +81,180 @@ export function Chapter06Completion() {
 
   return (
     <section
-      id="completion"
-      aria-labelledby="completion-title"
-      className="relative w-full bg-ground"
+      id={chapter.id}
+      aria-labelledby={`${chapter.id}-title`}
+      className="relative isolate w-full bg-ground"
     >
-      <div className="shell py-[var(--space-chapter)]">
-        <div className="flex items-end justify-between gap-6">
-          <div>
-            <p className="chapter-tag">{t({ en: 'CHAPTER 06', ar: 'الفصل ٠٦' })}</p>
-            <h2
-              id="completion-title"
-              className="mt-4 text-display text-navy-900"
-            >
-              {t({
-                en: 'Completion & Resources.',
-                ar: 'إتمام التدريب والموارد.',
-              })}
-            </h2>
+      {/* HERO */}
+      <div className="relative flex min-h-[100svh] w-full items-center overflow-hidden">
+        <div className="shell relative z-10 grid flex-1 items-center gap-10 pt-[calc(var(--nav-height)+12px)] pb-[80px] lg:grid-cols-12 lg:gap-6">
+          <div className={cn('order-1 lg:col-span-7', isRTL ? 'lg:order-2' : 'lg:order-1')}>
+            <HeroSlot model="models/certificate.glb" label="Completion certificate" tone="ivory" heightClass="h-[70vh]" />
           </div>
-          <span className="chapter-tag hidden md:block" aria-hidden="true" dir="ltr">
-            06 / 06
-          </span>
-        </div>
 
-        <span className="hair mt-10" />
-
-        <p className="mt-10 max-w-reading text-lead text-navy-900/70">
-          {t(ACKNOWLEDGEMENT.statement)}
-        </p>
-
-        {status === 'success' ? (
-          <div className="mt-16 max-w-reading">
-            <span
-              className="inline-flex h-12 w-12 items-center justify-center rounded-pill bg-green text-ground"
-              aria-hidden="true"
-            >
-              <Check className="h-5 w-5" strokeWidth={2.2} />
-            </span>
-            <h3 className="mt-6 text-h1 text-navy-900">
-              {t(ACKNOWLEDGEMENT.successTitle)}
-            </h3>
-            <p className="mt-4 text-lead text-navy-900/70">
-              {t(ACKNOWLEDGEMENT.successBody)}
+          <div className={cn('order-2 lg:col-span-5', isRTL ? 'lg:order-1' : 'lg:order-2')}>
+            <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/55">
+              <span>{t(REDESIGN_UI.productName)}</span>
+              <span aria-hidden="true">/</span>
+              <span className="text-green">{t({ en: 'Chapter Six', ar: 'الفصل السادس' })}</span>
             </p>
+
+            <h2 id={`${chapter.id}-title`} className="mt-5 text-display-xl text-navy-900">
+              {t({ en: 'Completion & resources.', ar: 'إتمام التدريب والموارد.' })}
+            </h2>
+
+            <p className="mt-6 max-w-reading text-lead text-navy-900/70">
+              {t({
+                en: 'Finish well, take the experience with you, and sign the acknowledgement that closes your training with SAAK.',
+                ar: 'أنهِ تدريبك باقتدار، خذ التجربة معك، ووقّع الإقرار الذي يُنهي فترتك في ساك.',
+              })}
+            </p>
+
+            <a
+              href={`#${chapter.id}-closing`}
+              className="mt-8 inline-flex items-center gap-3 rounded-pill bg-green px-7 py-3.5 text-small font-semibold text-ground transition-transform duration-base ease-editorial hover:-translate-y-0.5"
+            >
+              {t({ en: 'Read closing steps', ar: 'ابدأ خطوات الإنهاء' })}
+            </a>
           </div>
-        ) : (
-          <form onSubmit={submit} noValidate className="mt-16 max-w-reading">
-            {/* Work regulations — always visible above the fields */}
-            <aside className="flex items-start justify-between gap-6 border-t border-navy-900/15 py-6">
-              <div className="flex items-start gap-4">
-                <FileText className="mt-1 h-5 w-5 shrink-0 text-green" strokeWidth={1.8} aria-hidden="true" />
-                <div>
-                  <p className="text-small font-semibold text-navy-900">
-                    {t(ACKNOWLEDGEMENT.regulationsLabel)}
-                  </p>
-                  <p className="mt-1 text-small text-navy-900/60">
-                    {t(ACKNOWLEDGEMENT.regulationsHint)}
-                  </p>
-                </div>
-              </div>
-              <a
-                href={regulationsHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-2 rounded-pill border border-navy-900/20 px-5 py-2.5 text-small font-semibold text-navy-900 transition-colors hover:border-green hover:text-green"
-              >
-                {t(ACKNOWLEDGEMENT.regulationsAction)}
-                <ArrowIcon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-              </a>
-            </aside>
+        </div>
+      </div>
 
-            <fieldset className="mt-10 grid gap-8 md:grid-cols-2">
-              <legend className="sr-only">
-                {t(ACKNOWLEDGEMENT.informationLabel)}
-              </legend>
-              <Field
-                label={t(ACKNOWLEDGEMENT.fullNameLabel)}
-                placeholder={t(ACKNOWLEDGEMENT.fullNamePlaceholder)}
-                value={fullName}
-                onChange={setFullName}
-              />
-              <Field
-                label={t(ACKNOWLEDGEMENT.periodLabel)}
-                placeholder={t(ACKNOWLEDGEMENT.periodPlaceholder)}
-                value={period}
-                onChange={setPeriod}
-              />
-            </fieldset>
+      {/* COMPLETION — closing steps */}
+      <div id={`${chapter.id}-closing`} className="bg-ground-200 pb-20 pt-20">
+        <div className="shell">
+          <span className="chapter-tag">{t(COMPLETION.eyebrow)}</span>
+          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">{t(COMPLETION.title)}</h3>
+          <span className="hair mt-8" />
+          <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(COMPLETION.lead)}</p>
+          <Points intro={COMPLETION.listIntro} items={COMPLETION.items} />
+        </div>
+      </div>
 
-            <label className="mt-10 flex cursor-pointer items-start gap-3">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-                required
-                className="mt-1 h-5 w-5 shrink-0"
-                style={{ accentColor: 'var(--saak-green)' }}
-              />
-              <span className="text-small text-navy-900">
-                {t(ACKNOWLEDGEMENT.consent)}
-              </span>
-            </label>
-
-            {status === 'error' && errorMessage ? (
-              <p role="alert" className="mt-4 text-small text-red-700">
-                {errorMessage}
-              </p>
-            ) : null}
-
-            <div className="mt-8 flex items-center gap-3">
-              <button
-                type="submit"
-                disabled={status === 'submitting' || !consent}
-                className={cn(
-                  'group inline-flex items-center gap-3 rounded-pill bg-navy-900 px-7 py-3.5 text-small font-semibold text-ground transition-transform duration-base ease-editorial',
-                  status === 'submitting' || !consent
-                    ? 'cursor-not-allowed opacity-40'
-                    : 'hover:-translate-y-0.5',
-                )}
-              >
-                {status === 'submitting'
-                  ? t(ACKNOWLEDGEMENT.submitting)
-                  : t(ACKNOWLEDGEMENT.submit)}
-                <Send className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-              </button>
-              <span className="chapter-tag">
-                {t({ en: 'POWERED BY GOOGLE SHEETS', ar: 'يُرسَل إلى Google Sheets' })}
-              </span>
+      {/* CONTACT */}
+      <div id={`${chapter.id}-contact`} className="bg-ground pb-20 pt-20">
+        <div className="shell">
+          <span className="chapter-tag">{t(CONTACT.eyebrow)}</span>
+          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">{t(CONTACT.title)}</h3>
+          <span className="hair mt-8" />
+          <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(CONTACT.lead)}</p>
+          <div className="mt-10 max-w-3xl rounded-md bg-ground-200/60 p-8">
+            <span className="chapter-tag text-green">{t(CONTACT.cardLabel)}</span>
+            <div className="mt-6">
+              <Facts rows={CONTACT.rows} />
             </div>
-          </form>
-        )}
+          </div>
+        </div>
+      </div>
 
-        {/* End-of-handbook footer meta */}
-        <div className="mt-24 flex items-center justify-between border-t border-navy-900/10 pt-6 text-small text-navy-900/60">
-          <span>© {new Date().getFullYear()} {t(REDESIGN_UI.brandName)}</span>
-          <span className="chapter-tag" dir="ltr">
-            {t(REDESIGN_UI.productName)} · v2 preview
-          </span>
+      {/* ACKNOWLEDGEMENT */}
+      <div id={`${chapter.id}-ack`} className="bg-ground pb-28 pt-20">
+        <div className="shell">
+          <span className="chapter-tag">{t(ACKNOWLEDGEMENT.eyebrow)}</span>
+          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">{t(ACKNOWLEDGEMENT.title)}</h3>
+          <span className="hair mt-8" />
+
+          <p className="mt-10 max-w-reading text-lead text-navy-900/75">
+            {t(ACKNOWLEDGEMENT.statement)}
+          </p>
+
+          {status === 'success' ? (
+            <div className="mt-16 max-w-reading">
+              <span
+                className="inline-flex h-12 w-12 items-center justify-center rounded-pill bg-green text-ground"
+                aria-hidden="true"
+              >
+                <Check className="h-5 w-5" strokeWidth={2.2} />
+              </span>
+              <h4 className="mt-6 text-h1 text-navy-900">{t(ACKNOWLEDGEMENT.successTitle)}</h4>
+              <p className="mt-4 text-lead text-navy-900/70">{t(ACKNOWLEDGEMENT.successBody)}</p>
+            </div>
+          ) : (
+            <form onSubmit={submit} noValidate className="mt-16 max-w-reading">
+              <aside className="flex items-start justify-between gap-6 border-t border-navy-900/15 py-6">
+                <div className="flex items-start gap-4">
+                  <FileText className="mt-1 h-5 w-5 shrink-0 text-green" strokeWidth={1.8} aria-hidden="true" />
+                  <div>
+                    <p className="text-small font-semibold text-navy-900">
+                      {t(ACKNOWLEDGEMENT.regulationsLabel)}
+                    </p>
+                    <p className="mt-1 text-small text-navy-900/60">
+                      {t(ACKNOWLEDGEMENT.regulationsHint)}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={regulationsHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-pill border border-navy-900/20 px-5 py-2.5 text-small font-semibold text-navy-900 transition-colors hover:border-green hover:text-green"
+                >
+                  {t(ACKNOWLEDGEMENT.regulationsAction)}
+                  <ArrowIcon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                </a>
+              </aside>
+
+              <fieldset className="mt-10 grid gap-8 md:grid-cols-2">
+                <legend className="sr-only">{t(ACKNOWLEDGEMENT.informationLabel)}</legend>
+                <Field
+                  label={t(ACKNOWLEDGEMENT.fullNameLabel)}
+                  placeholder={t(ACKNOWLEDGEMENT.fullNamePlaceholder)}
+                  value={fullName}
+                  onChange={setFullName}
+                />
+                <Field
+                  label={t(ACKNOWLEDGEMENT.periodLabel)}
+                  placeholder={t(ACKNOWLEDGEMENT.periodPlaceholder)}
+                  value={period}
+                  onChange={setPeriod}
+                />
+              </fieldset>
+
+              <label className="mt-10 flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                  required
+                  className="mt-1 h-5 w-5 shrink-0"
+                  style={{ accentColor: 'var(--saak-green)' }}
+                />
+                <span className="text-small text-navy-900">{t(ACKNOWLEDGEMENT.consent)}</span>
+              </label>
+
+              {status === 'error' && errorMessage ? (
+                <p role="alert" className="mt-4 text-small text-red-700">
+                  {errorMessage}
+                </p>
+              ) : null}
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={status === 'submitting' || !consent}
+                  className={cn(
+                    'group inline-flex items-center gap-3 rounded-pill bg-navy-900 px-7 py-3.5 text-small font-semibold text-ground transition-transform duration-base ease-editorial',
+                    status === 'submitting' || !consent
+                      ? 'cursor-not-allowed opacity-40'
+                      : 'hover:-translate-y-0.5',
+                  )}
+                >
+                  {status === 'submitting'
+                    ? t(ACKNOWLEDGEMENT.submitting)
+                    : t(ACKNOWLEDGEMENT.submit)}
+                  <Send className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Handbook footer */}
+          <div className="mt-24 flex flex-wrap items-center justify-between gap-4 border-t border-navy-900/10 pt-6 text-small text-navy-900/60">
+            <span>© {new Date().getFullYear()} {t(REDESIGN_UI.brandName)}</span>
+            <span className="chapter-tag" dir="ltr">
+              {t(REDESIGN_UI.productName)} · v2 preview
+            </span>
+          </div>
         </div>
       </div>
     </section>

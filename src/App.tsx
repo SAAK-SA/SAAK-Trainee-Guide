@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { LanguageProvider } from '@/i18n/LanguageContext';
-import { CHAPTERS } from '@/data/chapters';
+import { ActiveChapterProvider, useActiveChapter } from '@/components/chrome/ActiveChapterContext';
 
 import { TopBar } from '@/components/chrome/TopBar';
 import { ReadingProgress } from '@/components/chrome/ReadingProgress';
@@ -9,48 +9,61 @@ import { IndexDrawer } from '@/components/chrome/IndexDrawer';
 
 import { Landing } from '@/components/landing/Landing';
 import { Chapter01Welcome } from '@/components/chapters/Chapter01Welcome';
-import { ChapterPlaceholder } from '@/components/chapters/ChapterPlaceholder';
+import { Chapter02Journey } from '@/components/chapters/Chapter02Journey';
+import { Chapter03Environment } from '@/components/chapters/Chapter03Environment';
+import { Chapter04Safety } from '@/components/chapters/Chapter04Safety';
+import { Chapter05Management } from '@/components/chapters/Chapter05Management';
 import { Chapter06Completion } from '@/components/chapters/Chapter06Completion';
 
 /**
- * Interactive redesign shell — editorial 3D handbook.
+ * Interactive redesign shell.
  *
- * Landing → six chapters → acknowledgement. Chapters 2-5 are placeholders
- * in Phase 2; chapter 1 (welcome/badge) and chapter 6 (completion +
- * acknowledgement form) are fully built so the end-to-end flow — reading,
- * navigating, submitting — can be reviewed before the rest is produced.
+ * Landing → six native HTML chapters → acknowledgement. Hero visuals
+ * are Three.js canvases wrapped in HeroSlot; each points to its own
+ * GLB in public/models/. Until a GLB lands, the slot renders a clearly-
+ * marked empty state — never a cropped image or CSS substitute.
+ *
+ * ActiveChapterProvider is the single source of truth for which chapter
+ * is in view; the right-edge rail, the "N / 6" counter, the progress
+ * bar AND the chrome tone (navy chapter 03 flips to dark) all read
+ * from it.
  */
+function Chrome({ onOpenIndex }: { onOpenIndex: () => void }) {
+  const { activeId } = useActiveChapter();
+  const tone: 'light' | 'dark' = activeId === 'environment' ? 'dark' : 'light';
+  return (
+    <>
+      <TopBar onOpenIndex={onOpenIndex} tone={tone} />
+      <ReadingProgress tone={tone} />
+      <ChapterRail tone={tone} />
+    </>
+  );
+}
+
 function Page() {
   const [indexOpen, setIndexOpen] = useState(false);
   const closeIndex = useCallback(() => setIndexOpen(false), []);
 
-  const jumpToFirstChapter = useCallback(() => {
-    const el = document.getElementById('welcome');
+  const jumpTo = useCallback((id: string) => {
+    const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
-  const totalChapters = CHAPTERS.length;
-
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-ground">
-      <TopBar onOpenIndex={() => setIndexOpen(true)} />
-      <ReadingProgress />
-      <ChapterRail />
+      <Chrome onOpenIndex={() => setIndexOpen(true)} />
       <IndexDrawer open={indexOpen} onClose={closeIndex} />
 
       <main>
         <Landing
-          onStart={jumpToFirstChapter}
+          onStart={() => jumpTo('welcome')}
           onOpenIndex={() => setIndexOpen(true)}
         />
         <Chapter01Welcome />
-        {CHAPTERS.slice(1, -1).map((chapter) => (
-          <ChapterPlaceholder
-            key={chapter.id}
-            chapter={chapter}
-            totalChapters={totalChapters}
-          />
-        ))}
+        <Chapter02Journey />
+        <Chapter03Environment />
+        <Chapter04Safety />
+        <Chapter05Management />
         <Chapter06Completion />
       </main>
     </div>
@@ -60,7 +73,9 @@ function Page() {
 export default function App() {
   return (
     <LanguageProvider>
-      <Page />
+      <ActiveChapterProvider>
+        <Page />
+      </ActiveChapterProvider>
     </LanguageProvider>
   );
 }

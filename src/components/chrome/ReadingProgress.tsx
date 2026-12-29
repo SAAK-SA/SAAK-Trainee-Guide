@@ -1,53 +1,51 @@
-import { useEffect, useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { REDESIGN_UI } from '@/data/chapters';
+import { cn } from '@/lib/cn';
+import { useActiveChapter } from './ActiveChapterContext';
 
 /**
- * Thin reading-progress bar pinned to the top of the viewport (under
- * the TopBar). Pure CSS width driven by scrollY / documentHeight, with
- * requestAnimationFrame throttling so it stays smooth on long pages.
+ * Reading progress — thin hairline pinned to the BOTTOM of the viewport,
+ * with the active chapter number on the inline-start side. Both the
+ * number and the bar read from the shared ActiveChapterContext, so they
+ * cannot disagree with the right-edge rail.
  */
-export function ReadingProgress() {
-  const { t } = useLanguage();
-  const [ratio, setRatio] = useState(0);
-
-  useEffect(() => {
-    let frame: number;
-    const tick = () => {
-      const doc = document.documentElement;
-      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const next = Math.min(1, Math.max(0, window.scrollY / max));
-      setRatio(next);
-      frame = 0;
-    };
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(tick);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
+export function ReadingProgress({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+  const { t, isRTL } = useLanguage();
+  const { activeIndex, progress } = useActiveChapter();
+  const totalChapters = 6;
+  const isDark = tone === 'dark';
 
   return (
     <div
-      className="fixed inset-x-0 z-50 h-px bg-navy-900/8"
-      style={{ top: 'var(--nav-height)' }}
+      className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-6 px-gutter pb-5 pt-2"
       role="progressbar"
       aria-label={t(REDESIGN_UI.readingProgress)}
-      aria-valuenow={Math.round(ratio * 100)}
+      aria-valuenow={Math.round(progress * 100)}
       aria-valuemin={0}
       aria-valuemax={100}
     >
+      <span
+        className={cn(
+          'font-mono text-label uppercase tracking-[0.18em]',
+          isDark ? 'text-ground/75' : 'text-navy-900/60',
+          isRTL ? 'order-2' : 'order-1',
+        )}
+        dir="ltr"
+      >
+        {activeIndex} / {totalChapters}
+      </span>
       <div
-        className="h-full origin-left bg-green transition-[transform] duration-100 ease-linear"
-        style={{ transform: `scaleX(${ratio})` }}
-      />
+        className={cn(
+          'h-px flex-1 origin-left',
+          isDark ? 'bg-white/15' : 'bg-navy-900/10',
+          isRTL ? 'order-1' : 'order-2',
+        )}
+      >
+        <div
+          className="h-full origin-left bg-green transition-[transform] duration-100 ease-linear"
+          style={{ transform: `scaleX(${progress})` }}
+        />
+      </div>
     </div>
   );
 }

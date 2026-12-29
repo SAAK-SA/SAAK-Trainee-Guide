@@ -1,124 +1,113 @@
-import { Suspense } from 'react';
-import { Float } from '@react-three/drei';
-import { Stage } from '@/r3f/Stage';
-import { Badge } from '@/r3f/Badge';
+import { ArrowDown, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
+import { ABOUT, VISION } from '@/data/content';
 import { cn } from '@/lib/cn';
+import { HeroSlot } from '@/r3f/HeroSlot';
+import { Beats } from './Beats';
+
+const chapter = CHAPTERS[0];
 
 /**
- * Chapter 01 — Welcome to SAAK.
+ * Chapter 01 — Welcome / Discover SAAK.
  *
- * Editorial split-scroll: the ID badge stays sticky on one side while the
- * reader scrolls through three editorial beats (who we are, your
- * supervisor, your first day). Chapter number and bilingual title read
- * before the content, no card wrappers required.
+ * Hero (3D slot reserved) + chapter title block, then the approved
+ * ABOUT block (four areas of work) and the VISION block (vision,
+ * mission, four values).
  */
 export function Chapter01Welcome() {
   const { t, isRTL } = useLanguage();
+  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
 
   return (
     <section
-      id="welcome"
-      aria-labelledby="welcome-title"
+      id={chapter.id}
+      aria-labelledby={`${chapter.id}-title`}
       className="relative isolate w-full bg-ground"
     >
-      {/* Chapter title plate — full width, generous white space */}
-      <div className="shell relative pt-[var(--space-chapter)] pb-10">
-        <div className="flex items-end justify-between gap-6">
-          <div>
-            <p className="chapter-tag">
-              {t({ en: 'CHAPTER 01', ar: 'الفصل ٠١' })}
-            </p>
-            <h2 id="welcome-title" className="mt-4 text-display text-navy-900">
-              {t({ en: 'Welcome to SAAK.', ar: 'مرحبًا بك في ساك.' })}
-            </h2>
+      {/* HERO */}
+      <div className="relative flex min-h-[100svh] w-full items-center overflow-hidden">
+        <div className="shell relative z-10 grid flex-1 items-center gap-10 pt-[calc(var(--nav-height)+12px)] pb-[80px] lg:grid-cols-12 lg:gap-6">
+          <div className={cn('order-1 lg:col-span-7', isRTL ? 'lg:order-2' : 'lg:order-1')}>
+            <HeroSlot model="models/badge.glb" label="Trainee ID badge" tone="ivory" heightClass="h-[70vh]" />
           </div>
-          <span
-            className="chapter-tag hidden md:block"
-            aria-hidden="true"
-            dir="ltr"
-          >
-            01 / 06
-          </span>
+
+          <div className={cn('order-2 lg:col-span-5', isRTL ? 'lg:order-1' : 'lg:order-2')}>
+            <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/55">
+              <span>{t(REDESIGN_UI.productName)}</span>
+              <span aria-hidden="true">/</span>
+              <span className="text-green">{t({ en: 'Chapter One', ar: 'الفصل الأول' })}</span>
+            </p>
+
+            <h2 id={`${chapter.id}-title`} className="mt-5 text-display-xl text-navy-900">
+              {t({ en: 'Discover SAAK.', ar: 'تعرّف على ساك.' })}
+            </h2>
+
+            <p className="mt-6 max-w-reading text-lead text-navy-900/70">
+              {t({
+                en: 'A Saudi company in electronics and engineering — and the workplace that will shape your training.',
+                ar: 'شركة سعودية في الإلكترونيات والهندسة — وبيئة العمل التي ستُشكِّل تدريبك.',
+              })}
+            </p>
+
+            <a
+              href={`#${chapter.id}-about`}
+              className="mt-8 inline-flex items-center gap-3 text-small font-semibold text-green transition-opacity hover:opacity-80"
+            >
+              <span>{t(REDESIGN_UI.exploreChapter)}</span>
+              <ArrowIcon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+            </a>
+          </div>
         </div>
-        <span className="hair mt-10" />
+
+        <a
+          href={`#${chapter.id}-about`}
+          aria-label={t({ en: 'Scroll for more', ar: 'مرّر للمتابعة' })}
+          className="absolute inset-x-0 bottom-16 mx-auto flex w-max flex-col items-center gap-1 text-small text-navy-900/60 transition-colors hover:text-green"
+        >
+          <ArrowDown className="h-4 w-4 animate-bounce" strokeWidth={1.8} aria-hidden="true" />
+          <span>{t({ en: 'Scroll', ar: 'مرّر للمتابعة' })}</span>
+        </a>
       </div>
 
-      {/* Split-scroll body — badge sticky one side, text scrolls the other */}
-      <div className="shell grid gap-10 pb-[var(--space-chapter)] lg:grid-cols-12">
-        {/* Sticky 3D column */}
-        <div className={cn('lg:col-span-5', isRTL ? 'lg:order-2' : '')}>
-          <div className="sticky top-[calc(var(--nav-height)+40px)] h-[560px] w-full">
-            <Suspense fallback={null}>
-              <Stage interactive cameraPosition={[0, 0.2, 4.4]} fov={30}>
-                <Float
-                  speed={1.0}
-                  rotationIntensity={0.18}
-                  floatIntensity={0.45}
-                >
-                  <Badge swing scale={1.05} />
-                </Float>
-              </Stage>
-            </Suspense>
+      {/* ABOUT — who we are */}
+      <div id={`${chapter.id}-about`} className="bg-ground pb-28 pt-20">
+        <div className="shell">
+          <span className="chapter-tag">{t(ABOUT.eyebrow)}</span>
+          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">{t(ABOUT.title)}</h3>
+          <span className="hair mt-8" />
+          <div className="mt-8 grid gap-10 lg:grid-cols-5">
+            <p className="max-w-reading text-lead text-navy-900/75 lg:col-span-3">{t(ABOUT.lead)}</p>
+            <p className="max-w-reading text-small text-navy-900/70 lg:col-span-2">{t(ABOUT.body)}</p>
           </div>
-        </div>
 
-        {/* Text column — three editorial beats */}
-        <div className={cn('lg:col-span-7', isRTL ? 'lg:order-1' : '')}>
-          <div className="flex flex-col gap-16 py-4">
-            <Beat
-              num="01"
-              titleAr="من نحن"
-              titleEn="Who we are"
-              bodyAr="ساك الدولية شركة سعودية متخصصة في الإلكترونيات والهندسة — تصميم، تصنيع، تجميع، وصيانة لأنظمة إلكترونية دقيقة. مهمتنا تطوير مستمر لمنتجاتنا وخدماتنا بجودة عالية، ودعم الكفاءات الوطنية وقطاع الإلكترونيات في المملكة."
-              bodyEn="SAAK International is a Saudi company specialising in electronics and engineering — design, manufacturing, assembly, and maintenance of precision electronic systems. Our mission is to continuously improve what we build while developing national talent and growing the Kingdom's electronics sector."
-            />
-            <Beat
-              num="02"
-              titleAr="بطاقتك الخاصة"
-              titleEn="Your badge"
-              bodyAr="في يومك الأول ستستلم بطاقة مُتدرّب تحمل اسمك وصورتك ودورك. ارتدِها طوال وجودك داخل المنشأة. البطاقة هي تصريح الدخول وتعريفك لفِرَق العمل، فلا تُستعار ولا تُترك."
-              bodyEn="On day one you receive a trainee badge with your name, photo, and role. Wear it any time you’re on site. The badge is your entry credential and your introduction to every team — never lend it, never leave it behind."
-            />
-            <Beat
-              num="03"
-              titleAr="مشرفك المباشر"
-              titleEn="Your supervisor"
-              bodyAr="سيكون لك مشرف تدريب مباشر منذ اليوم الأول. هو مرجعك للأسئلة والتوجيه، وهو من سيتابع تقدّمك ويُقيّم عملك في نهاية كل مرحلة. لا تتردد في طرح أي سؤال مهما كان بسيطًا."
-              bodyEn="A direct training supervisor is assigned to you from day one. They’re your first stop for every question, and they’ll track your progress and sign off on each stage. Ask them anything — no question is too small."
-            />
+          <h4 className="mt-16 text-h2 text-navy-900">{t(ABOUT.areasTitle)}</h4>
+          <Beats items={ABOUT.areas} columns={4} />
+        </div>
+      </div>
+
+      {/* VISION — vision / mission / values */}
+      <div id={`${chapter.id}-vision`} className="bg-ground-200 pb-28 pt-20">
+        <div className="shell">
+          <span className="chapter-tag">{t(VISION.eyebrow)}</span>
+          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">{t(VISION.title)}</h3>
+          <span className="hair mt-8" />
+
+          <div className="mt-10 grid gap-10 md:grid-cols-2">
+            <div className="rounded-md bg-ground p-8">
+              <span className="chapter-tag text-green">{t(VISION.visionLabel)}</span>
+              <p className="mt-4 text-lead text-navy-900/80">{t(VISION.vision)}</p>
+            </div>
+            <div className="rounded-md bg-ground p-8">
+              <span className="chapter-tag text-green">{t(VISION.missionLabel)}</span>
+              <p className="mt-4 text-lead text-navy-900/80">{t(VISION.mission)}</p>
+            </div>
           </div>
+
+          <h4 className="mt-16 text-h2 text-navy-900">{t(VISION.valuesLabel)}</h4>
+          <Beats items={VISION.values} columns={4} />
         </div>
       </div>
     </section>
-  );
-}
-
-function Beat({
-  num,
-  titleAr,
-  titleEn,
-  bodyAr,
-  bodyEn,
-}: {
-  num: string;
-  titleAr: string;
-  titleEn: string;
-  bodyAr: string;
-  bodyEn: string;
-}) {
-  const { t } = useLanguage();
-  return (
-    <article className="max-w-reading">
-      <p className="chapter-tag" dir="ltr">
-        {num}
-      </p>
-      <h3 className="mt-3 text-h1 text-navy-900">
-        {t({ en: titleEn, ar: titleAr })}
-      </h3>
-      <p className="mt-5 text-lead text-navy-900/75">
-        {t({ en: bodyEn, ar: bodyAr })}
-      </p>
-    </article>
   );
 }
