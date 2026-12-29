@@ -1,404 +1,802 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { X, Navigation, ZoomIn, ZoomOut, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/lib/cn';
-import type { Localized } from '@/i18n/types';
-
-interface Zone {
-  id: string;
-  /** SVG rectangle in a 1015×610 unit viewBox, matching the real layout. */
-  rect: { x: number; y: number; w: number; h: number };
-  label: Localized;
-  body: Localized;
-  tone: 'production' | 'admin' | 'service' | 'safety';
-}
+import { ROOMS, CORRIDORS, type Room, type FacilityIcon as FacilityIconId } from '@/data/floorPlan';
 
 /**
- * Site map — ground-floor layout of the SAAK facility.
+ * Interactive floor plan — Chapter 01 "Explore Your Workplace".
  *
- * The SVG mimics an architectural drawing: walls with real thickness
- * (rendered as a dark background with white room cut-outs on top), door
- * arcs at every room entry, and representative furniture inside each
- * room (desks + chairs, meeting tables, kitchen counters, restroom
- * fixtures, stairs, lift cabin, storage shelves). Positions follow the
- * approved architectural plan supplied by the author.
+ * Trainee-facing orientation map. Rooms are click-/hover-interactive;
+ * selecting one opens a side panel with the department name and a
+ * short description, plus a "Show Route" button that animates a
+ * dashed green path from the main reception through the corridors to
+ * the room's door — never through walls or private rooms.
  *
- * Interaction: hover or click any room to focus it; the right-rail
- * detail panel updates with its description and the full zone list
- * stays keyboard-navigable.
+ * Controls: zoom in, zoom out, pan (drag), reset view, fullscreen.
+ * Fully bilingual via <LanguageContext>; the layout is NOT mirrored
+ * when the site is in Arabic — physical orientation stays constant.
+ *
+ * Interactive permissions, labels and routes live in
+ * src/data/floorPlan.ts so content changes are a one-file edit.
  */
 export function FloorPlan() {
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [showingRoute, setShowingRoute] = useState(false);
 
-  const zones: Zone[] = [
-    // ── Top strip ───────────────────────────────────────────────────────
-    { id: 'ladies-office',  rect: { x: 30, y: 30, w: 250, h: 130 }, tone: 'admin',      label: { en: 'Ladies Office',    ar: 'مكتب السيدات' },           body: { en: 'Private workspace for female staff and trainees, with dedicated desks and amenities.',                      ar: 'مساحة عمل مخصصة للموظفات والمتدربات، فيها مكاتب وتجهيزات خاصة.' } },
-    { id: 'ladies-toilet',  rect: { x: 285, y: 30, w: 70, h: 130 },  tone: 'service',    label: { en: "Ladies Restroom",  ar: 'دورة مياه السيدات' },      body: { en: 'Restroom facilities for women.',                                                                             ar: 'دورات مياه مخصصة للسيدات.' } },
-    { id: 'kitchen',        rect: { x: 360, y: 30, w: 175, h: 130 }, tone: 'service',    label: { en: 'Kitchens',          ar: 'المطبخ' },                  body: { en: 'Two adjacent kitchens with coffee, water and space to prepare food.',                                        ar: 'مطبخان متجاوران فيهما قهوة ومياه ومساحة لتحضير الطعام.' } },
-    { id: 'men-toilet',     rect: { x: 540, y: 30, w: 80, h: 130 },  tone: 'service',    label: { en: "Men's Restroom",   ar: 'دورة مياه الرجال' },       body: { en: 'Restroom facilities for men.',                                                                               ar: 'دورات مياه مخصصة للرجال.' } },
-    { id: 'toilet',         rect: { x: 625, y: 30, w: 55, h: 130 },  tone: 'service',    label: { en: 'Restroom',          ar: 'دورة مياه' },              body: { en: 'Additional restroom on the right side of the floor.',                                                        ar: 'دورة مياه إضافية في الجهة اليمنى من الطابق.' } },
-    { id: 'top-office',     rect: { x: 685, y: 30, w: 125, h: 130 }, tone: 'admin',      label: { en: 'Office',            ar: 'مكتب' },                    body: { en: 'Private office for assigned staff.',                                                                         ar: 'مكتب خاص للموظف المعني.' } },
-    { id: 'meeting-room',   rect: { x: 815, y: 30, w: 170, h: 130 }, tone: 'admin',      label: { en: 'Meeting Room',      ar: 'قاعة الاجتماعات' },        body: { en: 'Formal meeting room for team sessions, trainee briefings, and visitor presentations.',                        ar: 'قاعة اجتماعات رسمية لجلسات الفرق وإحاطة المتدربين وعروض الزوار.' } },
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dragOrigin, setDragOrigin] = useState({ x: 0, y: 0, panX: 0, panY: 0 });
 
-    // ── Left column ───────────────────────────────────────────────────
-    { id: 'hr-office',      rect: { x: 30, y: 175, w: 140, h: 105 }, tone: 'admin',      label: { en: 'HR Office',         ar: 'مكتب الموارد البشرية' }, body: { en: 'Human Resources — raise any attendance, leave, documentation or trainee-coordination question here.',       ar: 'الموارد البشرية — لأي استفسار يخص الحضور أو الإجازة أو المستندات أو تنسيق التدريب.' } },
-    { id: 'quality-manager',rect: { x: 30, y: 290, w: 140, h: 95 },  tone: 'production', label: { en: 'Quality Manager',   ar: 'مدير الجودة' },            body: { en: "Quality Manager's office — oversees standards, inspection, and process reviews.",                             ar: 'مكتب مدير الجودة — يشرف على المعايير والفحص ومراجعة الإجراءات.' } },
-    { id: 'left-office',    rect: { x: 30, y: 395, w: 140, h: 105 }, tone: 'admin',      label: { en: 'Office',            ar: 'مكتب' },                    body: { en: 'Private office on the lower-left side of the floor.',                                                        ar: 'مكتب خاص في الجهة اليسرى السفلى من الطابق.' } },
+  const containerRef = useRef<HTMLDivElement>(null);
+  const routePathRef = useRef<SVGPathElement>(null);
 
-    // ── Center: open workstations + lab ──────────────────────────────
-    { id: 'open-office',    rect: { x: 180, y: 175, w: 210, h: 230 }, tone: 'admin',     label: { en: 'Open Work Area',    ar: 'مكاتب العمل المفتوحة' }, body: { en: 'Shared desks for engineering and admin staff. Trainees are usually assigned a desk here.',                     ar: 'مكاتب مشتركة لفريقي الهندسة والإدارة. يُخصَّص للمتدرب عادة مكتب هنا.' } },
-    { id: 'center-office',  rect: { x: 180, y: 415, w: 210, h: 85 },  tone: 'admin',     label: { en: 'Office',            ar: 'مكتب' },                    body: { en: 'Private office at the base of the open work area.',                                                          ar: 'مكتب خاص في الجزء السفلي من منطقة العمل المفتوحة.' } },
-    { id: 'lab',            rect: { x: 405, y: 175, w: 255, h: 325 }, tone: 'production', label: { en: 'Lab',               ar: 'المختبر' },                 body: { en: 'The central laboratory — where hands-on testing, prototyping and most trainee technical work happens.',       ar: 'المختبر المركزي — مكان الفحص العملي وبناء النماذج ومعظم العمل الفني للمتدربين.' } },
+  const selected = ROOMS.find((r) => r.id === selectedId) ?? null;
 
-    // ── Right column ─────────────────────────────────────────────────
-    { id: 'right-office',   rect: { x: 675, y: 175, w: 135, h: 100 }, tone: 'admin',     label: { en: 'Office',            ar: 'مكتب' },                    body: { en: 'Private office next to the lab.',                                                                           ar: 'مكتب خاص بجوار المختبر.' } },
-    { id: 'ceo-secretary',  rect: { x: 675, y: 285, w: 135, h: 215 }, tone: 'admin',     label: { en: 'CEO Secretary',     ar: 'سكرتير الرئيس التنفيذي' },body: { en: "CEO's secretary office — gateway to executive scheduling.",                                                  ar: 'مكتب سكرتير الرئيس التنفيذي — بوابة الجدولة التنفيذية.' } },
-    { id: 'far-right-office',rect: { x: 820, y: 175, w: 165, h: 100 }, tone: 'admin',    label: { en: 'Office',            ar: 'مكتب' },                    body: { en: 'Private office on the right wing.',                                                                          ar: 'مكتب خاص في الجناح الأيمن.' } },
-    { id: 'evp-office',     rect: { x: 820, y: 285, w: 165, h: 215 }, tone: 'admin',     label: { en: 'EVP Office',        ar: 'مكتب نائب الرئيس التنفيذي' }, body: { en: 'Executive Vice President office. Schedule a visit through the CEO secretary.',                           ar: 'مكتب نائب الرئيس التنفيذي. تُحدَّد مواعيد الزيارة عبر سكرتير الرئيس التنفيذي.' } },
+  // --- Selection / routing ------------------------------------------------
+  const select = (room: Room) => {
+    if (!room.interactive) return;
+    setSelectedId(room.id);
+    setShowingRoute(false);
+  };
 
-    // ── Bottom strip ────────────────────────────────────────────────
-    { id: 'store-left',     rect: { x: 30, y: 515, w: 140, h: 65 },   tone: 'production', label: { en: 'Store',            ar: 'مخزن' },                    body: { en: 'Storage on the left side of the floor. Entry only with authorization.',                                       ar: 'مخزن في الجهة اليسرى من الطابق. الدخول بتصريح فقط.' } },
-    { id: 'stairs',         rect: { x: 180, y: 515, w: 140, h: 65 },  tone: 'safety',    label: { en: 'Stairs',            ar: 'السلالم' },                 body: { en: 'Staircase — use this in any emergency; do not use the lift.',                                                ar: 'السلالم — استخدمها في أي حالة طوارئ، ولا تستخدم المصعد.' } },
-    { id: 'reception-1',    rect: { x: 330, y: 515, w: 230, h: 65 },  tone: 'service',   label: { en: 'Reception',         ar: 'الاستقبال' },              body: { en: 'Main reception — where every visitor and trainee signs in. Your badge is issued here on day one.',           ar: 'الاستقبال الرئيسي — نقطة تسجيل كل زائر ومتدرب. تُستلم بطاقتك هنا في اليوم الأول.' } },
-    { id: 'reception-2',    rect: { x: 570, y: 515, w: 240, h: 65 },  tone: 'service',   label: { en: 'Reception',         ar: 'الاستقبال' },              body: { en: 'Secondary reception area adjacent to the right-wing entrance.',                                              ar: 'منطقة استقبال ثانوية بجوار المدخل الأيمن.' } },
-    { id: 'store-right',    rect: { x: 820, y: 515, w: 100, h: 65 },  tone: 'production', label: { en: 'Store',            ar: 'مخزن' },                    body: { en: 'Storage on the right side of the floor.',                                                                    ar: 'مخزن في الجهة اليمنى من الطابق.' } },
-    { id: 'lift',           rect: { x: 925, y: 515, w: 60, h: 65 },   tone: 'safety',    label: { en: 'Lift',              ar: 'المصعد' },                  body: { en: 'Elevator serving all floors. Use the stairs in an emergency.',                                               ar: 'المصعد يخدم جميع الطوابق. استخدم السلالم في حالات الطوارئ.' } },
-  ];
+  const closePanel = () => {
+    setSelectedId(null);
+    setShowingRoute(false);
+  };
 
-  const [activeId, setActiveId] = useState<string>('reception-1');
-  const active = zones.find((z) => z.id === activeId) ?? zones[0];
+  // Re-trigger the dash animation whenever a new route starts
+  useEffect(() => {
+    if (!showingRoute || !routePathRef.current || !selected?.route) return;
+    const path = routePathRef.current;
+    const length = path.getTotalLength();
+    path.style.transition = 'none';
+    path.style.strokeDasharray = `${length}`;
+    path.style.strokeDashoffset = `${length}`;
+    // Force reflow so the transition picks up the new starting offset
+    void path.getBoundingClientRect();
+    path.style.transition = 'stroke-dashoffset 1600ms cubic-bezier(0.22, 1, 0.36, 1)';
+    path.style.strokeDashoffset = '0';
+  }, [showingRoute, selectedId, selected?.route]);
 
-  // Door positions per zone — small arc + opening gap at the room's entry.
-  const doors: { zone: string; cx: number; cy: number; radius: number; sweep: number; from: number }[] = [
-    { zone: 'ladies-office',   cx: 265, cy: 160, radius: 24, sweep: 1, from: 180 },
-    { zone: 'ladies-toilet',   cx: 300, cy: 160, radius: 18, sweep: 1, from: 180 },
-    { zone: 'kitchen',         cx: 395, cy: 160, radius: 20, sweep: 1, from: 180 },
-    { zone: 'kitchen',         cx: 500, cy: 160, radius: 20, sweep: 1, from: 180 },
-    { zone: 'men-toilet',      cx: 560, cy: 160, radius: 20, sweep: 1, from: 180 },
-    { zone: 'toilet',          cx: 665, cy: 160, radius: 15, sweep: 1, from: 180 },
-    { zone: 'top-office',      cx: 760, cy: 160, radius: 22, sweep: 1, from: 180 },
-    { zone: 'meeting-room',    cx: 870, cy: 160, radius: 24, sweep: 1, from: 180 },
+  // --- Zoom / pan ---------------------------------------------------------
+  const clampZoom = (z: number) => Math.min(3, Math.max(0.6, z));
+  const zoomIn = () => setZoom((z) => clampZoom(z + 0.25));
+  const zoomOut = () => setZoom((z) => clampZoom(z - 0.25));
+  const resetView = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
 
-    { zone: 'hr-office',       cx: 170, cy: 230, radius: 20, sweep: 0, from: 0 },
-    { zone: 'quality-manager', cx: 170, cy: 340, radius: 20, sweep: 0, from: 0 },
-    { zone: 'left-office',     cx: 170, cy: 450, radius: 20, sweep: 0, from: 0 },
+  const beginPan = (e: ReactPointerEvent<HTMLDivElement>) => {
+    // Only begin panning on the container itself, not on an interactive
+    // child (buttons, hit-areas carry their own handlers).
+    if ((e.target as HTMLElement).closest('[data-no-pan]')) return;
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    setDragging(true);
+    setDragOrigin({ x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y });
+  };
+  const movePan = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragging) return;
+    setPan({ x: dragOrigin.panX + (e.clientX - dragOrigin.x), y: dragOrigin.panY + (e.clientY - dragOrigin.y) });
+  };
+  const endPan = () => setDragging(false);
 
-    { zone: 'open-office',     cx: 180, cy: 260, radius: 20, sweep: 1, from: 0 },
-    { zone: 'center-office',   cx: 260, cy: 415, radius: 22, sweep: 1, from: 270 },
-    { zone: 'lab',             cx: 405, cy: 240, radius: 22, sweep: 1, from: 0 },
+  // --- Fullscreen ---------------------------------------------------------
+  const toggleFullscreen = () => {
+    if (!containerRef.current) return;
+    if (!document.fullscreenElement) {
+      containerRef.current.requestFullscreen?.().then(() => setIsFullscreen(true)).catch(() => {});
+    } else {
+      document.exitFullscreen?.().then(() => setIsFullscreen(false)).catch(() => {});
+    }
+  };
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
 
-    { zone: 'right-office',    cx: 675, cy: 240, radius: 20, sweep: 1, from: 0 },
-    { zone: 'ceo-secretary',   cx: 675, cy: 330, radius: 20, sweep: 1, from: 0 },
-    { zone: 'far-right-office',cx: 820, cy: 240, radius: 22, sweep: 1, from: 0 },
-    { zone: 'evp-office',      cx: 820, cy: 350, radius: 24, sweep: 1, from: 0 },
-
-    { zone: 'store-left',      cx: 170, cy: 555, radius: 18, sweep: 1, from: 0 },
-    { zone: 'reception-1',     cx: 390, cy: 515, radius: 22, sweep: 1, from: 270 },
-    { zone: 'reception-2',     cx: 710, cy: 515, radius: 22, sweep: 1, from: 270 },
-    { zone: 'store-right',     cx: 820, cy: 555, radius: 18, sweep: 0, from: 0 },
-  ];
-
-  const toneBg = {
-    production: { fill: '#F2F5F7', activeFill: '#DEE6ED' },
-    admin:      { fill: '#F6F5EF', activeFill: '#EBE8DC' },
-    service:    { fill: '#EDF3EE', activeFill: '#DAE7DD' },
-    safety:     { fill: '#E5EFE8', activeFill: '#CCDFD1' },
-  } as const;
+  // ------------------------------------------------------------------------
+  const routePathData =
+    selected?.route && selected.route.length > 0
+      ? `M ${selected.route.map(([x, y]) => `${x} ${y}`).join(' L ')} L ${selected.doorPoint[0]} ${selected.doorPoint[1]}`
+      : '';
 
   return (
-    <div className="mt-10 grid gap-10 lg:grid-cols-12">
-      {/* SVG floor plan */}
-      <figure className="lg:col-span-8">
-        <div className="relative overflow-hidden rounded-md border border-navy-900/15 bg-ground-200/50 p-4">
+    <div
+      ref={containerRef}
+      className={cn(
+        'relative isolate overflow-hidden rounded-md border border-navy-900/15 bg-ground',
+        isFullscreen && 'h-screen w-screen',
+      )}
+      style={{ minHeight: isFullscreen ? '100vh' : 480 }}
+    >
+      {/* Map canvas — pan via drag on the wrapper */}
+      <div
+        className={cn('relative h-full w-full select-none', dragging ? 'cursor-grabbing' : 'cursor-grab')}
+        onPointerDown={beginPan}
+        onPointerMove={movePan}
+        onPointerUp={endPan}
+        onPointerCancel={endPan}
+        style={{
+          padding: isFullscreen ? '24px' : '12px',
+          background:
+            'repeating-linear-gradient(45deg, #FAFAF8 0 24px, #F2F5F7 24px 25px)',
+        }}
+      >
+        <div
+          style={{
+            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            transformOrigin: '50% 50%',
+            transition: dragging ? 'none' : 'transform 220ms ease',
+          }}
+        >
           <svg
             viewBox="0 0 1015 610"
             role="group"
-            aria-label={t({ en: 'Site floor plan', ar: 'مخطط المكان' })}
+            aria-label={t({ en: 'Interactive floor plan', ar: 'مخطط المكان التفاعلي' })}
             className="h-auto w-full"
           >
             <defs>
-              <pattern id="shelves" width="18" height="6" patternUnits="userSpaceOnUse">
-                <line x1="0" y1="3" x2="18" y2="3" stroke="#193D7044" strokeWidth="1" />
-              </pattern>
-              <pattern id="stairtreads" width="12" height="60" patternUnits="userSpaceOnUse">
-                <line x1="0" y1="0" x2="0" y2="60" stroke="#193D70" strokeWidth="1.2" />
+              <pattern id="stair-treads" width="12" height="12" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="2" x2="12" y2="2" stroke="#193D7055" strokeWidth="0.8" />
+                <line x1="0" y1="6" x2="12" y2="6" stroke="#193D7055" strokeWidth="0.8" />
+                <line x1="0" y1="10" x2="12" y2="10" stroke="#193D7055" strokeWidth="0.8" />
               </pattern>
             </defs>
 
-            {/* 1. WALL MASS — dark fill that will show through between rooms */}
-            <rect x="15" y="15" width="985" height="580" rx="4" fill="#07182F" />
-            <rect x="21" y="21" width="973" height="568" rx="3" fill="#FFFFFF" />
+            {/* 1. Perimeter wall (dark navy, drawn as thin stroke) */}
+            <rect
+              x="15"
+              y="15"
+              width="985"
+              height="580"
+              rx="2"
+              fill="#FAFAF8"
+              stroke="#193D70"
+              strokeWidth="2"
+            />
 
-            {/* 2. ROOM FILLS (each room floats on the wall mass with a small gap = wall thickness) */}
-            {zones.map((zone) => {
-              const isActive = zone.id === activeId;
-              const tc = toneBg[zone.tone];
+            {/* 2. Corridors — white "floor" shapes between rooms */}
+            {CORRIDORS.map((c, i) => (
+              <polygon
+                key={`corridor-${i}`}
+                points={c.points.map((p) => p.join(',')).join(' ')}
+                fill="#FFFFFF"
+              />
+            ))}
+
+            {/* 3. Rooms (fills + labels only; furniture is drawn next) */}
+            {ROOMS.map((room) => {
+              const isSelected = room.id === selectedId;
+              const isHovered = room.id === hoveredId;
               return (
-                <rect
-                  key={`fill-${zone.id}`}
-                  x={zone.rect.x}
-                  y={zone.rect.y}
-                  width={zone.rect.w}
-                  height={zone.rect.h}
-                  fill={isActive ? tc.activeFill : tc.fill}
-                  stroke="#07182F"
-                  strokeWidth="2"
-                  rx="0"
+                <RoomRect
+                  key={room.id}
+                  room={room}
+                  isSelected={isSelected}
+                  isHovered={isHovered}
+                  onHover={() => setHoveredId(room.id)}
+                  onLeave={() => setHoveredId(null)}
+                  onSelect={() => select(room)}
+                  t={t}
                 />
               );
             })}
 
-            {/* 3. FURNITURE per zone */}
-            {/* Ladies Office — two rows of 3 desks */}
-            <DeskCluster x={55}  y={55}  rows={2} cols={3} w={60} h={40} />
-            {/* Ladies Toilet — 2 fixtures */}
-            <ToiletFixture x={295} y={50} />
-            <ToiletFixture x={295} y={110} />
-            {/* Kitchen — counter + sink + island */}
-            <KitchenBlock x={370} y={45} w={155} h={45} />
-            <KitchenBlock x={370} y={110} w={75} h={35} />
-            <KitchenBlock x={460} y={110} w={65} h={35} withSink />
-            {/* Men Toilet — 2 fixtures */}
-            <ToiletFixture x={552} y={50} />
-            <ToiletFixture x={552} y={110} />
-            {/* Toilet — 1 fixture */}
-            <ToiletFixture x={638} y={80} />
-            {/* Top office — single desk */}
-            <Desk x={710} y={70}  w={65} h={30} />
-            {/* Meeting Room — long table + 6 chairs */}
-            <MeetingTable x={840} y={65} w={120} h={60} />
-
-            {/* HR Office — desk */}
-            <Desk x={50}  y={210} w={85} h={36} />
-            {/* Quality Manager — desk */}
-            <Desk x={50}  y={315} w={85} h={36} />
-            {/* Left office — desk */}
-            <Desk x={50}  y={420} w={85} h={36} />
-
-            {/* Open work area — 10 desks in 2 columns of 5 */}
-            <DeskCluster x={195} y={190} rows={4} cols={2} w={85} h={42} />
-            {/* Center office — desk */}
-            <Desk x={225} y={430} w={120} h={40} />
-            {/* Lab — four long workbenches */}
-            <LabBench x={420} y={195} w={225} h={38} />
-            <LabBench x={420} y={255} w={225} h={38} />
-            <LabBench x={420} y={340} w={225} h={38} />
-            <LabBench x={420} y={420} w={225} h={38} />
-
-            {/* Right office — desk */}
-            <Desk x={695} y={200} w={95} h={38} />
-            {/* CEO secretary — desk */}
-            <Desk x={695} y={320} w={95} h={38} />
-            {/* Far-right office — desk */}
-            <Desk x={840} y={200} w={125} h={38} />
-            {/* EVP office — exec desk + meeting pair */}
-            <Desk x={840} y={315} w={125} h={46} />
-            <Desk x={840} y={410} w={125} h={32} />
-
-            {/* Store (left) — shelves */}
-            <rect x={45} y={525} width={110} height={45} fill="url(#shelves)" />
-            {/* Stairs */}
-            <rect x={195} y={525} width={110} height={45} fill="url(#stairtreads)" />
-            <text x={250} y={562} textAnchor="middle" fontSize="8" fill="#07182FBB" fontWeight="500">
-              ↑
-            </text>
-            {/* Reception counters */}
-            <ReceptionCounter x={345} y={530} w={200} h={30} />
-            <ReceptionCounter x={585} y={530} w={210} h={30} />
-            {/* Store (right) */}
-            <rect x={835} y={525} width={70} height={45} fill="url(#shelves)" />
-            {/* Lift cabin */}
-            <LiftCabin x={930} y={525} w={50} h={45} />
-
-            {/* 4. DOORS — arc + gap at each room entry */}
-            {doors.map((d, i) => (
-              <DoorSwing key={`d-${i}`} {...d} />
-            ))}
-
-            {/* 5. LABELS */}
-            {zones.map((zone) => (
-              <text
-                key={`lbl-${zone.id}`}
-                x={zone.rect.x + zone.rect.w / 2}
-                y={zone.rect.y + zone.rect.h / 2 + 4}
-                textAnchor="middle"
-                fontSize={zone.rect.w < 90 ? 9 : zone.rect.w < 160 ? 10 : 12}
-                fontWeight="600"
-                fill="#07182F"
-                className="pointer-events-none select-none"
-                direction={isRTL ? 'rtl' : 'ltr'}
-                style={{ paintOrder: 'stroke', stroke: 'rgba(255,255,255,0.75)', strokeWidth: 3 }}
-              >
-                {t(zone.label)}
-              </text>
-            ))}
-
-            {/* 6. INTERACTIVE OVERLAY — invisible click/hover targets, on top of furniture */}
-            {zones.map((zone) => {
-              const isActive = zone.id === activeId;
-              return (
-                <g key={`hit-${zone.id}`}>
-                  <rect
-                    x={zone.rect.x}
-                    y={zone.rect.y}
-                    width={zone.rect.w}
-                    height={zone.rect.h}
-                    fill="transparent"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={t(zone.label)}
-                    aria-pressed={isActive}
-                    onClick={() => setActiveId(zone.id)}
-                    onMouseEnter={() => setActiveId(zone.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setActiveId(zone.id);
-                      }
-                    }}
-                    className="cursor-pointer outline-none"
-                  />
-                  {isActive ? (
-                    <rect
-                      x={zone.rect.x - 1}
-                      y={zone.rect.y - 1}
-                      width={zone.rect.w + 2}
-                      height={zone.rect.h + 2}
-                      fill="transparent"
-                      stroke="#05875D"
-                      strokeWidth="3"
-                      className="pointer-events-none"
-                    />
-                  ) : null}
-                </g>
-              );
-            })}
-
-            {/* 7. North arrow */}
-            <g transform="translate(975, 25)">
-              <circle r="10" fill="#FFF" stroke="#07182F" strokeWidth="1.2" />
-              <path d="M 0,-7 L 3,4 L 0,1 L -3,4 Z" fill="#07182F" />
-              <text y="4" textAnchor="middle" fontSize="7" fontWeight="700" fill="#07182F">N</text>
+            {/* 3b. Furniture — drawn over room fills so each room reads as
+                 what it is (desks, toilets, sinks, meeting table, lab
+                 benches, shelves, stairs, lift cabin). Pointer events are
+                 off so the interactive overlay keeps working. */}
+            <g pointerEvents="none">
+              {ROOMS.map((room) =>
+                room.furniture ? (
+                  <FurnitureFor key={`fur-${room.id}`} room={room} isSelected={room.id === selectedId} />
+                ) : null,
+              )}
             </g>
+
+            {/* 4. Reception marker (starting point of every route) */}
+            <g pointerEvents="none">
+              <circle cx={445} cy={517} r={5} fill="#05875D" />
+              <circle cx={445} cy={517} r={9} fill="none" stroke="#05875D" strokeOpacity={0.4} strokeWidth={1.5} />
+            </g>
+
+            {/* 5. Route path — only when "Show route" is on */}
+            {showingRoute && routePathData && (
+              <g pointerEvents="none">
+                <path
+                  d={routePathData}
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth={6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  ref={routePathRef}
+                  d={routePathData}
+                  fill="none"
+                  stroke="#05875D"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeDasharray="8 6"
+                />
+                {selected && (
+                  <circle
+                    cx={selected.doorPoint[0]}
+                    cy={selected.doorPoint[1]}
+                    r={5}
+                    fill="#05875D"
+                  />
+                )}
+              </g>
+            )}
           </svg>
-
-          {/* Legend */}
-          <ul className="mt-4 flex flex-wrap gap-4 list-none p-0 text-small text-navy-900/70">
-            <LegendSwatch color="#193D70" tone="solid" label={{ en: 'Production', ar: 'الإنتاج' }} />
-            <LegendSwatch color="#193D70" tone="light" label={{ en: 'Administration', ar: 'الإدارة' }} />
-            <LegendSwatch color="#05875D" tone="light" label={{ en: 'Service', ar: 'الخدمات' }} />
-            <LegendSwatch color="#05875D" tone="solid" label={{ en: 'Safety / exits', ar: 'السلامة والمخارج' }} />
-          </ul>
         </div>
-        <figcaption className="mt-3 text-small text-navy-900/50">
-          {t({
-            en: 'Ground-floor layout adapted from the approved architectural drawing. Not to scale.',
-            ar: 'مخطط الطابق الأرضي مُستنَد من الرسم المعماري المعتمد. ليس بمقياس حقيقي.',
-          })}
-        </figcaption>
-      </figure>
+      </div>
 
-      {/* Zone detail */}
-      <aside className="lg:col-span-4" aria-live="polite">
-        <div className="sticky top-[calc(var(--nav-height)+16px)] rounded-md bg-ground-200/60 p-6">
-          <span className="chapter-tag text-green">
-            {t({ en: 'Selected zone', ar: 'المنطقة المحددة' })}
-          </span>
-          <h4 className="mt-3 text-h2 text-navy-900">{t(active.label)}</h4>
-          <p className="mt-4 text-small leading-relaxed text-navy-900/75">{t(active.body)}</p>
+      {/* Zoom / reset / fullscreen controls */}
+      <div
+        data-no-pan
+        className="absolute end-4 top-4 z-10 flex flex-col gap-1 rounded-md border border-navy-900/10 bg-ground/92 p-1 shadow-sm backdrop-blur-sm"
+      >
+        <ControlBtn label={t({ en: 'Zoom in', ar: 'تكبير' })} onClick={zoomIn}>
+          <ZoomIn className="h-4 w-4" strokeWidth={1.8} />
+        </ControlBtn>
+        <ControlBtn label={t({ en: 'Zoom out', ar: 'تصغير' })} onClick={zoomOut}>
+          <ZoomOut className="h-4 w-4" strokeWidth={1.8} />
+        </ControlBtn>
+        <ControlBtn label={t({ en: 'Reset view', ar: 'إعادة الضبط' })} onClick={resetView}>
+          <RotateCcw className="h-4 w-4" strokeWidth={1.8} />
+        </ControlBtn>
+        <ControlBtn
+          label={t({ en: isFullscreen ? 'Exit fullscreen' : 'Fullscreen', ar: isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة' })}
+          onClick={toggleFullscreen}
+        >
+          {isFullscreen ? (
+            <Minimize2 className="h-4 w-4" strokeWidth={1.8} />
+          ) : (
+            <Maximize2 className="h-4 w-4" strokeWidth={1.8} />
+          )}
+        </ControlBtn>
+      </div>
 
-          <ul className="mt-6 max-h-[360px] space-y-1 overflow-auto list-none p-0" aria-label={t({ en: 'All zones', ar: 'جميع المناطق' })}>
-            {zones.map((zone) => {
-              const on = zone.id === activeId;
-              return (
-                <li key={zone.id}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveId(zone.id)}
-                    aria-pressed={on}
-                    className={cn(
-                      'flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-start text-small transition-colors',
-                      on ? 'bg-navy-900 text-ground' : 'text-navy-900/70 hover:bg-ground',
-                    )}
-                  >
-                    <span>{t(zone.label)}</span>
-                    <span
-                      className={cn('font-mono text-label uppercase', on ? 'text-ground/70' : 'text-navy-900/40')}
-                      dir="ltr"
-                    >
-                      {zone.id}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </aside>
+      {/* Legend */}
+      <div
+        data-no-pan
+        className="absolute bottom-4 start-4 z-10 flex flex-wrap items-center gap-3 rounded-md border border-navy-900/10 bg-ground/92 px-3 py-2 text-small text-navy-900/75 shadow-sm backdrop-blur-sm"
+      >
+        <LegendDot color="#DDE4EC" borderColor="#193D70" label={{ en: 'Interactive', ar: 'قابلة للنقر' }} />
+        <LegendDot color="#F1F1EC" borderColor="#193D7055" label={{ en: 'Private', ar: 'خاصة' }} />
+        <LegendDot color="#05875D" borderColor="#05875D" label={{ en: 'Selected', ar: 'المحددة' }} />
+        <span className="chapter-tag text-navy-900/60">
+          · {t({ en: 'Start: Main Reception', ar: 'البداية: الاستقبال الرئيسي' })}
+        </span>
+      </div>
+
+      {/* Room panel */}
+      {selected ? (
+        <RoomPanel
+          room={selected}
+          onClose={closePanel}
+          onShowRoute={() => setShowingRoute((v) => !v)}
+          routeShowing={showingRoute}
+        />
+      ) : null}
     </div>
   );
 }
 
-/* ── Furniture primitives ──────────────────────────────────────────────── */
+/* ── Sub-components ──────────────────────────────────────────────────── */
 
-const WALL_STROKE = '#07182F';
-
-/** Single desk with a chair in front. */
-function Desk({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
-  return (
-    <g pointerEvents="none">
-      <rect x={x} y={y} width={w} height={h} fill="#FFFFFF" stroke={WALL_STROKE} strokeWidth="0.9" rx="1" />
-      <circle cx={x + w / 2} cy={y + h + 7} r="6" fill="#FFFFFF" stroke={WALL_STROKE} strokeWidth="0.9" />
-    </g>
-  );
-}
-
-/** Grid of desks for an open office, 2-across row pairs with chair gaps. */
-function DeskCluster({
-  x,
-  y,
-  rows,
-  cols,
-  w,
-  h,
+function RoomRect({
+  room,
+  isSelected,
+  isHovered,
+  onHover,
+  onLeave,
+  onSelect,
+  t,
 }: {
-  x: number;
-  y: number;
-  rows: number;
-  cols: number;
-  w: number;
-  h: number;
+  room: Room;
+  isSelected: boolean;
+  isHovered: boolean;
+  onHover: () => void;
+  onLeave: () => void;
+  onSelect: () => void;
+  t: (loc: { en: string; ar: string }) => string;
 }) {
-  const gap = 10;
+  const stopPan = (e: ReactMouseEvent | ReactPointerEvent) => e.stopPropagation();
+
+  const fill = isSelected
+    ? '#05875D'
+    : !room.interactive
+      ? '#F1F1EC'
+      : isHovered
+        ? '#C5D4E3'
+        : '#DDE4EC';
+  const stroke = isSelected ? '#05875D' : '#193D70';
+  const strokeWidth = isSelected ? 2.5 : !room.interactive ? 0.8 : 1.4;
+  const textFill = isSelected ? '#FFFFFF' : !room.interactive ? '#07182F80' : '#07182F';
+  const fontSize = room.rect.w < 90 ? 9 : room.rect.w < 160 ? 10 : 11;
+
   return (
-    <g pointerEvents="none">
-      {Array.from({ length: rows }).map((_, r) =>
-        Array.from({ length: cols }).map((_, c) => (
-          <Desk
-            key={`${r}-${c}`}
-            x={x + c * (w + gap)}
-            y={y + r * (h + gap + 16)}
-            w={w}
-            h={h}
-          />
-        )),
+    <g
+      data-no-pan
+      onPointerDown={stopPan}
+      onMouseEnter={onHover}
+      onMouseLeave={onLeave}
+      onFocus={onHover}
+      onBlur={onLeave}
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (room.interactive && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+      role={room.interactive ? 'button' : undefined}
+      tabIndex={room.interactive ? 0 : -1}
+      aria-label={t(room.label)}
+      aria-pressed={room.interactive ? isSelected : undefined}
+      className={cn(
+        'outline-none',
+        room.interactive ? 'cursor-pointer' : 'cursor-default',
+      )}
+      style={{ transition: 'opacity 150ms ease' }}
+    >
+      <rect
+        x={room.rect.x}
+        y={room.rect.y}
+        width={room.rect.w}
+        height={room.rect.h}
+        fill={fill}
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        style={{ transition: 'fill 180ms ease' }}
+      />
+      {room.facility ? (
+        <FacilityGlyph
+          type={room.facility}
+          x={room.rect.x + room.rect.w / 2 - 8}
+          y={room.rect.y + 10}
+          color={isSelected ? '#FFFFFF' : '#193D70'}
+        />
+      ) : null}
+      <text
+        x={room.rect.x + room.rect.w / 2}
+        y={room.rect.y + room.rect.h / 2 + (room.facility ? 8 : 3)}
+        textAnchor="middle"
+        fontSize={fontSize}
+        fontWeight={isSelected ? 700 : 500}
+        fill={textFill}
+        className="pointer-events-none select-none"
+        style={{ fontFamily: '"IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif' }}
+      >
+        {t(room.label)}
+      </text>
+      {/* Keyboard focus ring */}
+      {room.interactive && (
+        <rect
+          x={room.rect.x - 1}
+          y={room.rect.y - 1}
+          width={room.rect.w + 2}
+          height={room.rect.h + 2}
+          fill="none"
+          stroke="transparent"
+          strokeWidth={2}
+          className="focus-ring"
+        />
       )}
     </g>
   );
 }
 
-/** Long lab workbench with stools under it. */
-function LabBench({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+function FacilityGlyph({
+  type,
+  x,
+  y,
+  color,
+}: {
+  type: FacilityIconId;
+  x: number;
+  y: number;
+  color: string;
+}) {
+  const common = { fill: 'none', stroke: color, strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
-    <g pointerEvents="none">
-      <rect x={x} y={y} width={w} height={h} fill="#FFFFFF" stroke={WALL_STROKE} strokeWidth="0.9" rx="1" />
+    <g transform={`translate(${x} ${y})`} pointerEvents="none">
+      {type === 'reception' && (
+        <g {...common}>
+          <path d={`M 1 11 L 15 11`} />
+          <path d={`M 1 11 L 1 7 Q 1 5 3 5 L 13 5 Q 15 5 15 7 L 15 11`} />
+          <circle cx={8} cy={8} r={1.2} fill={color} stroke="none" />
+        </g>
+      )}
+      {type === 'restroom' && (
+        <g {...common}>
+          <circle cx={5} cy={4} r={1.6} />
+          <path d={`M 3 14 L 3 9 Q 3 7 5 7 Q 7 7 7 9 L 7 14`} />
+          <circle cx={11} cy={4} r={1.6} />
+          <path d={`M 9 14 L 9 8 L 13 8 L 13 14 M 11 10 L 11 14`} />
+        </g>
+      )}
+      {type === 'elevator' && (
+        <g {...common}>
+          <rect x={2} y={2} width={12} height={12} rx={1} />
+          <path d={`M 5 7 L 7 4 L 9 7 Z`} fill={color} stroke="none" />
+          <path d={`M 11 9 L 9 12 L 7 9 Z`} fill={color} stroke="none" />
+        </g>
+      )}
+      {type === 'stairs' && (
+        <g {...common}>
+          <path d={`M 2 14 L 2 11 L 5 11 L 5 8 L 8 8 L 8 5 L 11 5 L 11 2 L 14 2`} />
+        </g>
+      )}
+      {type === 'kitchen' && (
+        <g {...common}>
+          <path d={`M 3 6 L 11 6 L 11 11 Q 11 13 9 13 L 5 13 Q 3 13 3 11 Z`} />
+          <path d={`M 11 7 Q 13 7 13 9 Q 13 11 11 11`} />
+          <path d={`M 5 2 L 5 4 M 7 2 L 7 4 M 9 2 L 9 4`} />
+        </g>
+      )}
+      {type === 'meeting' && (
+        <g {...common}>
+          <ellipse cx={8} cy={8} rx={5} ry={3} />
+          <circle cx={3} cy={8} r={1.2} />
+          <circle cx={13} cy={8} r={1.2} />
+          <circle cx={6} cy={4} r={1.2} />
+          <circle cx={10} cy={4} r={1.2} />
+          <circle cx={6} cy={12} r={1.2} />
+          <circle cx={10} cy={12} r={1.2} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function ControlBtn({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      data-no-pan
+      className="inline-flex h-8 w-8 items-center justify-center rounded-sm text-navy-900/80 transition-colors hover:bg-navy-900/8 hover:text-navy-900"
+    >
+      {children}
+    </button>
+  );
+}
+
+function RoomPanel({
+  room,
+  onClose,
+  onShowRoute,
+  routeShowing,
+}: {
+  room: Room;
+  onClose: () => void;
+  onShowRoute: () => void;
+  routeShowing: boolean;
+}) {
+  const { t } = useLanguage();
+  return (
+    <aside
+      data-no-pan
+      role="dialog"
+      aria-label={t(room.label)}
+      className={cn(
+        // Desktop: slide-in from end
+        'absolute top-4 end-4 z-20 w-[320px] max-w-[calc(100%-32px)] rounded-md border border-navy-900/10 bg-ground p-5 shadow-sm',
+        // Mobile: bottom sheet
+        'max-md:bottom-0 max-md:end-0 max-md:start-0 max-md:top-auto max-md:mx-auto max-md:w-full max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-xl',
+      )}
+      style={{ animation: 'floor-panel-in 220ms ease-out' }}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="chapter-tag text-green">
+            {t({ en: 'Department', ar: 'القسم' })}
+          </p>
+          <h4 className="mt-1 text-h2 text-navy-900">{t(room.label)}</h4>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t({ en: 'Close', ar: 'إغلاق' })}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-sm text-navy-900/70 transition-colors hover:bg-navy-900/8 hover:text-navy-900"
+        >
+          <X className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+        </button>
+      </div>
+      {room.body ? (
+        <p className="mt-4 text-small text-navy-900/75">{t(room.body)}</p>
+      ) : null}
+      <div className="mt-6 flex gap-2">
+        <button
+          type="button"
+          onClick={onShowRoute}
+          className={cn(
+            'inline-flex items-center gap-2 rounded-pill px-4 py-2 text-small font-semibold transition-colors',
+            routeShowing
+              ? 'bg-navy-900 text-ground hover:bg-navy-800'
+              : 'bg-green text-ground hover:brightness-110',
+          )}
+        >
+          <Navigation className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+          {routeShowing
+            ? t({ en: 'Hide route', ar: 'إخفاء المسار' })
+            : t({ en: 'Show route', ar: 'اعرض المسار' })}
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex items-center gap-2 rounded-pill border border-navy-900/15 px-4 py-2 text-small font-semibold text-navy-900 transition-colors hover:border-navy-900/40"
+        >
+          {t({ en: 'Close', ar: 'إغلاق' })}
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+function LegendDot({
+  color,
+  borderColor,
+  label,
+}: {
+  color: string;
+  borderColor: string;
+  label: { en: string; ar: string };
+}) {
+  const { t } = useLanguage();
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span
+        aria-hidden="true"
+        className="inline-block h-3 w-3 rounded-sm"
+        style={{ backgroundColor: color, border: `1px solid ${borderColor}` }}
+      />
+      {t(label)}
+    </span>
+  );
+}
+
+/* ── Furniture rendering ───────────────────────────────────────────── */
+
+const FURN_STROKE = '#193D70';
+const FURN_STROKE_SELECTED = '#FFFFFF';
+const FURN_FILL = '#FFFFFF';
+const FURN_FILL_SELECTED = '#04704D';
+
+function FurnitureFor({ room, isSelected }: { room: Room; isSelected: boolean }) {
+  const stroke = isSelected ? FURN_STROKE_SELECTED : FURN_STROKE;
+  const fill = isSelected ? FURN_FILL_SELECTED : FURN_FILL;
+  const { x, y, w, h } = room.rect;
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+
+  switch (room.furniture) {
+    case 'desk':
+      return <Desk cx={cx} cy={cy} w={Math.min(68, w - 24)} h={Math.min(24, h / 3)} stroke={stroke} fill={fill} />;
+    case 'desk-pair':
+      return (
+        <g>
+          <Desk cx={x + w * 0.3} cy={cy} w={Math.min(70, (w - 32) / 2)} h={22} stroke={stroke} fill={fill} />
+          <Desk cx={x + w * 0.7} cy={cy} w={Math.min(70, (w - 32) / 2)} h={22} stroke={stroke} fill={fill} chairAbove />
+        </g>
+      );
+    case 'desk-cluster-6': {
+      // 2 rows × 3 cols — matches the Ladies Office layout on the plan
+      const cols = 3;
+      const rows = 2;
+      const gapX = 10;
+      const gapY = 24;
+      const deskW = Math.min(55, (w - (cols + 1) * 12) / cols);
+      const deskH = 18;
+      const totalW = cols * deskW + (cols - 1) * gapX;
+      const totalH = rows * deskH + (rows - 1) * gapY;
+      const sx = x + (w - totalW) / 2;
+      const sy = y + (h - totalH) / 2 - 4;
+      return (
+        <g>
+          {Array.from({ length: rows }).map((_, r) =>
+            Array.from({ length: cols }).map((_, c) => (
+              <Desk
+                key={`${r}-${c}`}
+                cx={sx + c * (deskW + gapX) + deskW / 2}
+                cy={sy + r * (deskH + gapY) + deskH / 2}
+                w={deskW}
+                h={deskH}
+                stroke={stroke}
+                fill={fill}
+              />
+            )),
+          )}
+        </g>
+      );
+    }
+    case 'exec-desk':
+      return (
+        <g>
+          <Desk cx={cx} cy={y + h * 0.45} w={Math.min(96, w - 24)} h={30} stroke={stroke} fill={fill} />
+          {/* Visitor chairs facing exec desk */}
+          <circle cx={cx - 18} cy={y + h * 0.78} r={5} fill={fill} stroke={stroke} strokeWidth="0.9" />
+          <circle cx={cx + 18} cy={y + h * 0.78} r={5} fill={fill} stroke={stroke} strokeWidth="0.9" />
+        </g>
+      );
+    case 'meeting-table':
+      return <MeetingTable x={x + 20} y={y + h * 0.3} w={w - 40} h={h * 0.4} stroke={stroke} fill={fill} />;
+    case 'lab-benches':
+      return (
+        <g>
+          <LabBench x={x + 20} y={y + 36} w={w - 40} h={28} stroke={stroke} fill={fill} />
+          <LabBench x={x + 20} y={y + 100} w={w - 40} h={28} stroke={stroke} fill={fill} />
+          <LabBench x={x + 20} y={y + 175} w={w - 40} h={28} stroke={stroke} fill={fill} />
+          <LabBench x={x + 20} y={y + 245} w={w - 40} h={28} stroke={stroke} fill={fill} />
+        </g>
+      );
+    case 'kitchen':
+    case 'kitchen-sink':
+      return (
+        <KitchenBlock
+          x={x + 8}
+          y={y + 30}
+          w={w - 16}
+          h={32}
+          withSink={room.furniture === 'kitchen-sink'}
+          stroke={stroke}
+          fill={fill}
+        />
+      );
+    case 'toilet-2': {
+      const cw = (w - 16) / 2;
+      return (
+        <g>
+          <ToiletFixture x={x + 8 + cw / 2 - 12} y={y + 36} stroke={stroke} fill={fill} />
+          <ToiletFixture x={x + 8 + cw + cw / 2 - 12} y={y + 36} stroke={stroke} fill={fill} />
+          {/* Sink */}
+          <rect x={x + 8} y={y + h - 26} width={w - 16} height={14} rx={2} fill={fill} stroke={stroke} strokeWidth="0.9" />
+          <circle cx={x + w / 2} cy={y + h - 19} r={2.5} fill={stroke} />
+        </g>
+      );
+    }
+    case 'toilet-1':
+      return (
+        <g>
+          <ToiletFixture x={x + w / 2 - 12} y={y + 30} stroke={stroke} fill={fill} />
+          <rect x={x + 8} y={y + h - 26} width={w - 16} height={14} rx={2} fill={fill} stroke={stroke} strokeWidth="0.9" />
+          <circle cx={x + w / 2} cy={y + h - 19} r={2.5} fill={stroke} />
+        </g>
+      );
+    case 'reception-desk':
+      return <ReceptionCounter x={x + 12} y={y + 18} w={w - 24} h={22} stroke={stroke} fill={fill} />;
+    case 'shelves': {
+      const shelfCount = 3;
+      const padding = 8;
+      const innerW = w - padding * 2;
+      const innerH = h - padding * 2;
+      const spacing = innerH / shelfCount;
+      return (
+        <g>
+          {Array.from({ length: shelfCount + 1 }).map((_, i) => (
+            <line
+              key={i}
+              x1={x + padding}
+              x2={x + padding + innerW}
+              y1={y + padding + i * spacing}
+              y2={y + padding + i * spacing}
+              stroke={stroke}
+              strokeWidth="0.9"
+              strokeOpacity={isSelected ? 0.9 : 0.5}
+            />
+          ))}
+        </g>
+      );
+    }
+    case 'stairs': {
+      const steps = 5;
+      const padding = 8;
+      const innerH = h - padding * 2;
+      const stepH = innerH / steps;
+      return (
+        <g>
+          {Array.from({ length: steps }).map((_, i) => (
+            <line
+              key={i}
+              x1={x + padding}
+              x2={x + w - padding}
+              y1={y + padding + i * stepH}
+              y2={y + padding + i * stepH}
+              stroke={stroke}
+              strokeWidth="0.9"
+              strokeOpacity={isSelected ? 0.9 : 0.5}
+            />
+          ))}
+          <path
+            d={`M ${x + w / 2} ${y + padding + 4} L ${x + w / 2 - 4} ${y + padding + 10} M ${x + w / 2} ${y + padding + 4} L ${x + w / 2 + 4} ${y + padding + 10}`}
+            stroke={stroke}
+            strokeWidth="1"
+            fill="none"
+            strokeLinecap="round"
+          />
+        </g>
+      );
+    }
+    case 'lift-cabin':
+      return (
+        <g>
+          <rect x={x + 8} y={y + 10} width={w - 16} height={h - 20} fill={fill} stroke={stroke} strokeWidth="0.9" rx={1} />
+          <line x1={x + 10} y1={y + 12} x2={x + w - 10} y2={y + h - 12} stroke={stroke} strokeWidth="0.7" />
+          <line x1={x + w - 10} y1={y + 12} x2={x + 10} y2={y + h - 12} stroke={stroke} strokeWidth="0.7" />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
+/* ── Primitives ───────────────────────────────────────────────────── */
+
+function Desk({
+  cx, cy, w, h, stroke, fill, chairAbove,
+}: { cx: number; cy: number; w: number; h: number; stroke: string; fill: string; chairAbove?: boolean }) {
+  const chairY = chairAbove ? cy - h / 2 - 6 : cy + h / 2 + 6;
+  return (
+    <g>
+      <rect x={cx - w / 2} y={cy - h / 2} width={w} height={h} fill={fill} stroke={stroke} strokeWidth="0.9" rx={1} />
+      <circle cx={cx} cy={chairY} r={4.5} fill={fill} stroke={stroke} strokeWidth="0.9" />
+    </g>
+  );
+}
+
+function MeetingTable({
+  x, y, w, h, stroke, fill,
+}: { x: number; y: number; w: number; h: number; stroke: string; fill: string }) {
+  return (
+    <g>
+      <ellipse cx={x + w / 2} cy={y + h / 2} rx={w / 2} ry={h / 2} fill={fill} stroke={stroke} strokeWidth="1" />
+      {[0.2, 0.5, 0.8].map((f, i) => (
+        <circle key={`t-${i}`} cx={x + w * f} cy={y - 4} r={4} fill={fill} stroke={stroke} strokeWidth="0.9" />
+      ))}
+      {[0.2, 0.5, 0.8].map((f, i) => (
+        <circle key={`b-${i}`} cx={x + w * f} cy={y + h + 4} r={4} fill={fill} stroke={stroke} strokeWidth="0.9" />
+      ))}
+    </g>
+  );
+}
+
+function LabBench({
+  x, y, w, h, stroke, fill,
+}: { x: number; y: number; w: number; h: number; stroke: string; fill: string }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} fill={fill} stroke={stroke} strokeWidth="0.9" rx={1} />
       {Array.from({ length: 5 }).map((_, i) => (
         <circle
           key={i}
           cx={x + (w * (i + 1)) / 6}
-          cy={y + h + 7}
-          r="5"
-          fill="#FFFFFF"
-          stroke={WALL_STROKE}
+          cy={y + h + 6}
+          r={4}
+          fill={fill}
+          stroke={stroke}
           strokeWidth="0.9"
         />
       ))}
@@ -406,149 +804,45 @@ function LabBench({ x, y, w, h }: { x: number; y: number; w: number; h: number }
   );
 }
 
-/** Oval meeting table with chairs around. */
-function MeetingTable({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+function KitchenBlock({
+  x, y, w, h, withSink, stroke, fill,
+}: { x: number; y: number; w: number; h: number; withSink?: boolean; stroke: string; fill: string }) {
   return (
-    <g pointerEvents="none">
-      <ellipse
-        cx={x + w / 2}
-        cy={y + h / 2}
-        rx={w / 2}
-        ry={h / 2}
-        fill="#FFFFFF"
-        stroke={WALL_STROKE}
-        strokeWidth="1.1"
-      />
-      {[0.15, 0.5, 0.85].map((f, i) => (
-        <circle
-          key={`t-${i}`}
-          cx={x + w * f}
-          cy={y - 5}
-          r="5"
-          fill="#FFFFFF"
-          stroke={WALL_STROKE}
-          strokeWidth="0.9"
-        />
-      ))}
-      {[0.15, 0.5, 0.85].map((f, i) => (
-        <circle
-          key={`b-${i}`}
-          cx={x + w * f}
-          cy={y + h + 5}
-          r="5"
-          fill="#FFFFFF"
-          stroke={WALL_STROKE}
-          strokeWidth="0.9"
-        />
-      ))}
-    </g>
-  );
-}
-
-function KitchenBlock({ x, y, w, h, withSink }: { x: number; y: number; w: number; h: number; withSink?: boolean }) {
-  return (
-    <g pointerEvents="none">
-      <rect x={x} y={y} width={w} height={h} fill="#FFFFFF" stroke={WALL_STROKE} strokeWidth="0.9" />
+    <g>
+      <rect x={x} y={y} width={w} height={h} fill={fill} stroke={stroke} strokeWidth="0.9" rx={1} />
       {withSink ? (
         <>
-          <rect x={x + 8} y={y + 6} width={28} height={h - 12} fill="none" stroke={WALL_STROKE} strokeWidth="0.9" rx="2" />
-          <circle cx={x + 22} cy={y + h / 2} r="2" fill={WALL_STROKE} />
+          <rect x={x + 6} y={y + 4} width={22} height={h - 8} fill="none" stroke={stroke} strokeWidth="0.9" rx={2} />
+          <circle cx={x + 17} cy={y + h / 2} r={2} fill={stroke} />
         </>
       ) : null}
+      {/* Burners */}
+      <circle cx={x + w - 20} cy={y + h / 2 - 5} r={2.5} fill="none" stroke={stroke} strokeWidth="0.8" />
+      <circle cx={x + w - 20} cy={y + h / 2 + 5} r={2.5} fill="none" stroke={stroke} strokeWidth="0.8" />
+      <circle cx={x + w - 10} cy={y + h / 2 - 5} r={2.5} fill="none" stroke={stroke} strokeWidth="0.8" />
+      <circle cx={x + w - 10} cy={y + h / 2 + 5} r={2.5} fill="none" stroke={stroke} strokeWidth="0.8" />
     </g>
   );
 }
 
-function ToiletFixture({ x, y }: { x: number; y: number }) {
+function ToiletFixture({
+  x, y, stroke, fill,
+}: { x: number; y: number; stroke: string; fill: string }) {
   return (
-    <g pointerEvents="none">
-      <ellipse cx={x + 20} cy={y + 24} rx="14" ry="18" fill="#FFFFFF" stroke={WALL_STROKE} strokeWidth="0.9" />
-      <rect x={x + 10} y={y + 2} width={20} height={9} fill="#FFFFFF" stroke={WALL_STROKE} strokeWidth="0.9" rx="1.5" />
+    <g>
+      <ellipse cx={x + 12} cy={y + 20} rx={10} ry={13} fill={fill} stroke={stroke} strokeWidth="0.9" />
+      <rect x={x + 4} y={y + 2} width={16} height={7} fill={fill} stroke={stroke} strokeWidth="0.9" rx={1} />
     </g>
   );
 }
 
-function ReceptionCounter({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+function ReceptionCounter({
+  x, y, w, h, stroke, fill,
+}: { x: number; y: number; w: number; h: number; stroke: string; fill: string }) {
   return (
-    <g pointerEvents="none">
-      <rect x={x} y={y} width={w} height={h} fill="#FFFFFF" stroke={WALL_STROKE} strokeWidth="0.9" rx="2" />
-      <line x1={x + 8} y1={y + h - 4} x2={x + w - 8} y2={y + h - 4} stroke={WALL_STROKE} strokeWidth="0.7" />
+    <g>
+      <rect x={x} y={y} width={w} height={h} fill={fill} stroke={stroke} strokeWidth="0.9" rx={2} />
+      <line x1={x + 6} y1={y + h - 3} x2={x + w - 6} y2={y + h - 3} stroke={stroke} strokeWidth="0.7" />
     </g>
-  );
-}
-
-function LiftCabin({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
-  return (
-    <g pointerEvents="none">
-      <rect x={x} y={y} width={w} height={h} fill="#FFFFFF" stroke={WALL_STROKE} strokeWidth="0.9" />
-      <line x1={x + 4} y1={y + 4} x2={x + w - 4} y2={y + h - 4} stroke={WALL_STROKE} strokeWidth="0.8" />
-      <line x1={x + w - 4} y1={y + 4} x2={x + 4} y2={y + h - 4} stroke={WALL_STROKE} strokeWidth="0.8" />
-    </g>
-  );
-}
-
-/** Door arc + opening at a room's perimeter. */
-function DoorSwing({
-  cx,
-  cy,
-  radius,
-  sweep,
-  from,
-}: {
-  cx: number;
-  cy: number;
-  radius: number;
-  sweep: 0 | 1 | number;
-  from: number;
-}) {
-  // Draw a 90° arc from `from` degrees going sweep direction.
-  const toRad = (deg: number) => ((deg - 90) * Math.PI) / 180; // 0° = up
-  const to = from + (sweep ? 90 : -90);
-  const a1 = toRad(from);
-  const a2 = toRad(to);
-  const x1 = cx + radius * Math.cos(a1);
-  const y1 = cy + radius * Math.sin(a1);
-  const x2 = cx + radius * Math.cos(a2);
-  const y2 = cy + radius * Math.sin(a2);
-  return (
-    <g pointerEvents="none">
-      {/* Opening — small white gap on the wall */}
-      <line x1={x1} y1={y1} x2={cx} y2={cy} stroke="#FFFFFF" strokeWidth="3" />
-      {/* Door leaf */}
-      <line x1={cx} y1={cy} x2={x1} y2={y1} stroke={WALL_STROKE} strokeWidth="0.9" />
-      {/* Swing arc */}
-      <path
-        d={`M ${x1} ${y1} A ${radius} ${radius} 0 0 ${sweep} ${x2} ${y2}`}
-        fill="none"
-        stroke={WALL_STROKE}
-        strokeWidth="0.7"
-        strokeDasharray="2 2"
-      />
-    </g>
-  );
-}
-
-function LegendSwatch({
-  color,
-  label,
-  tone,
-}: {
-  color: string;
-  label: Localized;
-  tone: 'solid' | 'light';
-}) {
-  const { t } = useLanguage();
-  return (
-    <li className="inline-flex items-center gap-2">
-      <span
-        aria-hidden="true"
-        className="inline-block h-3 w-3 rounded-sm"
-        style={{
-          backgroundColor: tone === 'light' ? `${color}1F` : color,
-          border: `1px solid ${color}80`,
-        }}
-      />
-      {t(label)}
-    </li>
   );
 }

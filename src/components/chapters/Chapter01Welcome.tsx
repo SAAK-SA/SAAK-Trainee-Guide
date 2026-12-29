@@ -5,6 +5,7 @@ import { ABOUT, VISION } from '@/data/content';
 import { cn } from '@/lib/cn';
 import { HeroSlot } from '@/r3f/HeroSlot';
 import { Beats } from './Beats';
+import { FloorPlan } from './FloorPlan';
 
 const chapter = CHAPTERS[0];
 
@@ -106,6 +107,31 @@ export function Chapter01Welcome() {
 
           <h4 className="mt-16 text-h2 text-navy-900">{t(VISION.valuesLabel)}</h4>
           <Beats items={VISION.values} columns={4} />
+        </div>
+      </div>
+
+      {/* EXPLORE YOUR WORKPLACE — interactive floor plan */}
+      <div id={`${chapter.id}-explore`} className="bg-ground pb-28 pt-20">
+        <div className="shell max-w-none px-gutter">
+          <div className="mx-auto max-w-shell">
+            <span className="chapter-tag">
+              {t({ en: 'Section · Explore your workplace', ar: 'القسم · استكشف مقرّك' })}
+            </span>
+            <h3 className="mt-4 max-w-reading text-h1 text-navy-900">
+              {t({ en: 'Explore your workplace.', ar: 'استكشف مقرّك.' })}
+            </h3>
+            <span className="hair mt-8" />
+            <p className="mt-8 max-w-reading text-lead text-navy-900/75">
+              {t({
+                en: 'Explore the locations of departments and facilities through the interactive map.',
+                ar: 'تعرّف على مواقع الأقسام والمرافق داخل الشركة من خلال الخريطة التفاعلية.',
+              })}
+            </p>
+          </div>
+
+          <div className="mx-auto mt-10" style={{ maxWidth: 1180 }}>
+            <FloorPlan />
+          </div>
         </div>
       </div>
     </section>
