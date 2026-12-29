@@ -180,3 +180,25 @@
     stroke-dashoffset: 0 !important;
   }
 }
+
+/* ── Magic UI — Marquee keyframes (MIT, magicuidesign/magicui) ───── */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100% - var(--marquee-gap, 1rem))); }
+}
+@keyframes marquee-vertical {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(-100% - var(--marquee-gap, 1rem))); }
+}
+.animate-marquee          { animation: marquee          var(--marquee-duration, 40s) linear infinite; }
+.animate-marquee-vertical { animation: marquee-vertical var(--marquee-duration, 40s) linear infinite; }
+
+/* ── Magic UI — Shine keyframes (MIT) ────────────────────────────── */
+@keyframes shine {
+  0%   { background-position: 0% 0%; }
+  50%  { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
+.animate-shine {
+  animation: shine var(--duration, 14s) linear infinite;
+}

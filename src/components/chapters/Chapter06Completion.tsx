@@ -4,7 +4,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { ACKNOWLEDGEMENT, COMPLETION, CONTACT } from '@/data/content';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { cn } from '@/lib/cn';
-import { HeroSlot } from '@/r3f/HeroSlot';
+import { SignalField } from '@/components/visual/SignalField';
 import { Points, Facts } from './Beats';
 
 const chapter = CHAPTERS[5];
@@ -85,38 +85,40 @@ export function Chapter06Completion() {
       aria-labelledby={`${chapter.id}-title`}
       className="relative isolate w-full bg-ground"
     >
-      {/* HERO */}
-      <div className="relative flex min-h-[100svh] w-full items-center overflow-hidden">
-        <div className="shell relative z-10 grid flex-1 items-center gap-10 pt-[calc(var(--nav-height)+12px)] pb-[80px] lg:grid-cols-12 lg:gap-6">
-          <div className={cn('order-1 lg:col-span-7', isRTL ? 'lg:order-2' : 'lg:order-1')}>
-            <HeroSlot model="models/certificate.glb" label="Completion certificate" tone="ivory" heightClass="h-[70vh]" />
-          </div>
+      {/* HERO — celebratory signal plate (the closing moment) */}
+      <div className="relative flex min-h-[72svh] w-full items-center overflow-hidden bg-navy-950 text-ground on-dark">
+        <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'radial-gradient(1100px 700px at 65% 25%, #0A2342 0%, #06142A 55%, #040E1C 100%)' }} />
+        <SignalField className="absolute inset-0 -z-10 opacity-60" color="#2C5490" pulseColor="#05875D" density={26000} />
+        <div className="shell relative z-10 py-24">
+          <p className="inline-flex items-center gap-3 text-label uppercase text-ground/65">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(REDESIGN_UI.productName)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{t({ en: 'Chapter Six', ar: 'الفصل السادس' })}</span>
+          </p>
 
-          <div className={cn('order-2 lg:col-span-5', isRTL ? 'lg:order-1' : 'lg:order-2')}>
-            <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/55">
-              <span>{t(REDESIGN_UI.productName)}</span>
-              <span aria-hidden="true">/</span>
-              <span className="text-green">{t({ en: 'Chapter Six', ar: 'الفصل السادس' })}</span>
-            </p>
+          <h2
+            id={`${chapter.id}-title`}
+            className="mt-6 max-w-4xl font-sans font-bold text-ground"
+            style={{ fontSize: 'clamp(2.6rem, 6.5vw, 5rem)', letterSpacing: '-0.028em', lineHeight: 1 }}
+          >
+            {t({ en: 'Completion &', ar: 'إتمام التدريب' })}{' '}
+            <span className="text-green">{t({ en: 'resources.', ar: 'والموارد.' })}</span>
+          </h2>
 
-            <h2 id={`${chapter.id}-title`} className="mt-5 text-display-xl text-navy-900">
-              {t({ en: 'Completion & resources.', ar: 'إتمام التدريب والموارد.' })}
-            </h2>
+          <p className="mt-8 max-w-reading text-lead text-ground/80">
+            {t({
+              en: 'Finish well, take the experience with you, and sign the acknowledgement that closes your training with SAAK.',
+              ar: 'أنهِ تدريبك باقتدار، خذ التجربة معك، ووقّع الإقرار الذي يُنهي فترتك في ساك.',
+            })}
+          </p>
 
-            <p className="mt-6 max-w-reading text-lead text-navy-900/70">
-              {t({
-                en: 'Finish well, take the experience with you, and sign the acknowledgement that closes your training with SAAK.',
-                ar: 'أنهِ تدريبك باقتدار، خذ التجربة معك، ووقّع الإقرار الذي يُنهي فترتك في ساك.',
-              })}
-            </p>
-
-            <a
-              href={`#${chapter.id}-closing`}
-              className="mt-8 inline-flex items-center gap-3 rounded-pill bg-green px-7 py-3.5 text-small font-semibold text-ground transition-transform duration-base ease-editorial hover:-translate-y-0.5"
-            >
-              {t({ en: 'Read closing steps', ar: 'ابدأ خطوات الإنهاء' })}
-            </a>
-          </div>
+          <a
+            href={`#${chapter.id}-closing`}
+            className="mt-10 inline-flex items-center gap-3 rounded-pill bg-green px-7 py-3.5 text-small font-semibold text-ground transition-transform duration-base ease-editorial hover:-translate-y-0.5"
+          >
+            {t({ en: 'Read closing steps', ar: 'ابدأ خطوات الإنهاء' })}
+          </a>
         </div>
       </div>
 

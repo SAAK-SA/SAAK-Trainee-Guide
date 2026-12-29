@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
-import { cn } from '@/lib/cn';
-import { HeroSlot } from '@/r3f/HeroSlot';
+import { SignalField } from '@/components/visual/SignalField';
 import { Checklists } from './Checklists';
 import type { Localized } from '@/i18n/types';
 
@@ -29,7 +28,7 @@ interface FaqItem {
  * training-coordinator contact (CONTACT), never to an invented policy.
  */
 export function Chapter05Management() {
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
 
   // Each answer asks the trainee to do the sensible, obvious thing and
   // speak to their coordinator rather than inventing a policy figure.
@@ -150,45 +149,47 @@ export function Chapter05Management() {
       aria-labelledby={`${chapter.id}-title`}
       className="relative isolate w-full bg-ground"
     >
-      {/* HERO */}
-      <div className="relative flex min-h-[100svh] w-full items-center overflow-hidden">
-        <div className="shell relative z-10 grid flex-1 items-center gap-12 pt-[calc(var(--nav-height)+16px)] pb-[80px] lg:grid-cols-12">
-          <div className={cn('order-1 lg:col-span-6', isRTL ? 'lg:order-2' : 'lg:order-1')}>
-            <HeroSlot model="models/laptop.glb" label="Training laptop" tone="ivory" heightClass="h-[62vh]" />
-          </div>
+      {/* HERO — compact light plate + signal accent */}
+      <div className="relative flex min-h-[62svh] w-full items-center overflow-hidden bg-ground-200">
+        <SignalField className="absolute inset-0 -z-10 opacity-50" color="#193D70" pulseColor="#05875D" density={30000} />
+        <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'radial-gradient(900px 540px at 30% 50%, rgba(242,245,247,0) 0%, rgba(242,245,247,0.6) 70%, #F2F5F7 100%)' }} />
+        <div className="shell relative z-10 py-24">
+          <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(REDESIGN_UI.productName)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{t({ en: 'Chapter Five', ar: 'الفصل الخامس' })}</span>
+          </p>
 
-          <div className={cn('order-2 lg:col-span-6', isRTL ? 'lg:order-1' : 'lg:order-2')}>
-            <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/55">
-              <span>{t(REDESIGN_UI.productName)}</span>
-              <span aria-hidden="true">/</span>
-              <span className="text-green">{t({ en: 'Chapter Five', ar: 'الفصل الخامس' })}</span>
-            </p>
+          <h2
+            id={`${chapter.id}-title`}
+            className="mt-6 max-w-4xl font-sans font-bold text-navy-900"
+            style={{ fontSize: 'clamp(2.6rem, 6.5vw, 5rem)', letterSpacing: '-0.028em', lineHeight: 1 }}
+          >
+            {t({ en: 'Practical', ar: 'الدليل' })}{' '}
+            <span className="text-green">{t({ en: 'guide.', ar: 'العملي.' })}</span>
+          </h2>
 
-            <h2 id={`${chapter.id}-title`} className="mt-5 text-display text-navy-900">
-              {t({ en: 'Practical guide.', ar: 'الدليل العملي.' })}
-            </h2>
+          <p className="mt-8 max-w-reading text-lead text-navy-900/75">
+            {t({
+              en: 'The day-to-day handbook: a checklist for every phase of your training, and plain answers to the questions trainees actually ask.',
+              ar: 'المرجع اليومي: قوائم تحقق لكل مرحلة من تدريبك، وإجابات واضحة على الأسئلة التي يسألها المتدربون فعلًا.',
+            })}
+          </p>
 
-            <p className="mt-6 max-w-reading text-lead text-navy-900/70">
-              {t({
-                en: 'The day-to-day handbook: a checklist for every phase of your training, and plain answers to the questions trainees actually ask.',
-                ar: 'المرجع اليومي: قوائم تحقق لكل مرحلة من تدريبك، وإجابات واضحة على الأسئلة التي يسألها المتدربون فعلًا.',
-              })}
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href={`#${chapter.id}-checklists`}
-                className="rounded-pill bg-green px-6 py-3 text-small font-semibold text-ground transition-transform hover:-translate-y-0.5"
-              >
-                {t({ en: 'Open checklists', ar: 'افتح قوائم التحقق' })}
-              </a>
-              <a
-                href={`#${chapter.id}-faq`}
-                className="rounded-pill border border-navy-900/20 px-6 py-3 text-small font-semibold text-navy-900 transition-colors hover:border-green hover:text-green"
-              >
-                {t({ en: 'What should I do if…', ar: 'ماذا أفعل إذا…' })}
-              </a>
-            </div>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <a
+              href={`#${chapter.id}-checklists`}
+              className="rounded-pill bg-green px-6 py-3 text-small font-semibold text-ground transition-transform hover:-translate-y-0.5"
+            >
+              {t({ en: 'Open checklists', ar: 'افتح قوائم التحقق' })}
+            </a>
+            <a
+              href={`#${chapter.id}-faq`}
+              className="rounded-pill border border-navy-900/20 bg-ground/70 px-6 py-3 text-small font-semibold text-navy-900 backdrop-blur-sm transition-colors hover:border-green hover:text-green"
+            >
+              {t({ en: 'What should I do if…', ar: 'ماذا أفعل إذا…' })}
+            </a>
           </div>
         </div>
       </div>

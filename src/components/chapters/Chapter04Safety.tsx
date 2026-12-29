@@ -1,82 +1,92 @@
 import { useLanguage } from '@/i18n/LanguageContext';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { SAFETY, CONFIDENTIALITY } from '@/data/content';
-import { cn } from '@/lib/cn';
-import { HeroSlot } from '@/r3f/HeroSlot';
 import { Beats, Points } from './Beats';
+import { SignalField } from '@/components/visual/SignalField';
+import { ShieldCheck, Lock } from 'lucide-react';
 
 const chapter = CHAPTERS[3];
 
 /**
- * Chapter 04 — Security & Safety.
+ * Chapter 04 — Security & Safety (Version 3, elite · varied register).
  *
- * Ice-blue plate. Pulls SAFETY (four protective practices) and
- * CONFIDENTIALITY (five information-handling points) from the approved
- * content file.
+ * Distinct personality: a "protect / contain" pairing. SAFETY opens on a
+ * light plate with a green signal wash (the protective, on-floor half);
+ * CONFIDENTIALITY lands on a dark "vault" plate with a lock motif (the
+ * contained, trust half) — the chapter's single dark moment.
  */
 export function Chapter04Safety() {
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <section
       id={chapter.id}
       aria-labelledby={`${chapter.id}-title`}
-      className="relative isolate w-full bg-ground-200 text-navy-900"
+      className="relative isolate w-full bg-ground"
     >
-      {/* HERO */}
-      <div className="relative flex min-h-[100svh] w-full items-center overflow-hidden">
-        <div className="shell relative z-10 grid flex-1 items-center gap-10 pt-[calc(var(--nav-height)+16px)] pb-[80px] lg:grid-cols-12 lg:gap-6">
-          <div className={cn('order-1 lg:col-span-7', isRTL ? 'lg:order-2' : 'lg:order-1')}>
-            <HeroSlot model="models/safety.glb" label="Safety helmet + glasses" tone="ice" heightClass="h-[70vh]" />
-          </div>
-
-          <div className={cn('order-2 lg:col-span-5', isRTL ? 'lg:order-1' : 'lg:order-2')}>
-            <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/55">
-              <span>{t(REDESIGN_UI.productName)}</span>
-              <span aria-hidden="true">/</span>
-              <span className="text-green">{t({ en: 'Chapter Four', ar: 'الفصل الرابع' })}</span>
-            </p>
-
-            <h2 id={`${chapter.id}-title`} className="mt-5 text-display-xl text-navy-900">
-              {t({ en: 'Safety & security.', ar: 'الأمن والسلامة.' })}
-            </h2>
-
-            <p className="mt-6 max-w-reading text-lead text-navy-900/70">
-              {t({
-                en: 'Protective practice on the factory floor, and the confidentiality that protects the trust clients place in us.',
-                ar: 'الممارسات الوقائية داخل المصنع، والسرية التي تحمي ثقة عملائنا.',
-              })}
-            </p>
-
-            <a
-              href={`#${chapter.id}-safety`}
-              className="mt-8 inline-flex items-center gap-3 rounded-pill bg-green px-7 py-3.5 text-small font-semibold text-ground transition-transform duration-base ease-editorial hover:-translate-y-0.5"
-            >
-              {t({ en: 'Start the chapter', ar: 'ابدأ الفصل' })}
-            </a>
-          </div>
+      {/* ═══ HERO — compact light plate + green signal wash ═══ */}
+      <div className="relative flex min-h-[62svh] w-full items-center overflow-hidden bg-ground-200">
+        <SignalField className="absolute inset-0 -z-10 opacity-55" color="#05875D" pulseColor="#193D70" density={30000} />
+        <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'radial-gradient(900px 540px at 30% 50%, rgba(242,245,247,0) 0%, rgba(242,245,247,0.62) 70%, #F2F5F7 100%)' }} />
+        <div className="shell relative z-10 py-24">
+          <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(REDESIGN_UI.productName)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{t({ en: 'Chapter Four', ar: 'الفصل الرابع' })}</span>
+          </p>
+          <h2
+            id={`${chapter.id}-title`}
+            className="mt-6 max-w-4xl font-sans font-bold text-navy-900"
+            style={{ fontSize: 'clamp(2.6rem, 6.5vw, 5rem)', letterSpacing: '-0.028em', lineHeight: 1 }}
+          >
+            {t({ en: 'Safety &', ar: 'الأمن' })}{' '}
+            <span className="text-green">{t({ en: 'security.', ar: 'والسلامة.' })}</span>
+          </h2>
+          <p className="mt-8 max-w-reading text-lead text-navy-900/75">
+            {t({
+              en: 'Protective practice on the factory floor, and the confidentiality that protects the trust clients place in us.',
+              ar: 'الممارسات الوقائية داخل المصنع، والسرية التي تحمي ثقة عملائنا.',
+            })}
+          </p>
+          <a
+            href={`#${chapter.id}-safety`}
+            className="mt-10 inline-flex items-center gap-3 rounded-pill bg-green px-7 py-3.5 text-small font-semibold text-ground transition-transform duration-base ease-editorial hover:-translate-y-0.5"
+          >
+            {t({ en: 'Start the chapter', ar: 'ابدأ الفصل' })}
+          </a>
         </div>
       </div>
 
-      {/* SAFETY */}
-      <div id={`${chapter.id}-safety`} className="bg-ground pb-20 pt-20">
+      {/* ═══ SAFETY — light protective plate ═══ */}
+      <div id={`${chapter.id}-safety`} className="bg-ground pb-24 pt-24">
         <div className="shell">
-          <span className="chapter-tag">{t(SAFETY.eyebrow)}</span>
-          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">{t(SAFETY.title)}</h3>
-          <span className="hair mt-8" />
+          <span className="inline-flex items-center gap-3 rounded-pill bg-green/10 px-4 py-2 text-green">
+            <ShieldCheck className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+            <span className="chapter-tag text-green">{t(SAFETY.eyebrow)}</span>
+          </span>
+          <h3 className="mt-6 max-w-reading font-sans text-navy-900" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
+            {t(SAFETY.title)}
+          </h3>
           <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(SAFETY.lead)}</p>
           <Beats items={SAFETY.items} columns={2} />
         </div>
       </div>
 
-      {/* CONFIDENTIALITY */}
-      <div id={`${chapter.id}-confidentiality`} className="bg-ground-200 pb-28 pt-10">
-        <div className="shell">
-          <span className="chapter-tag">{t(CONFIDENTIALITY.eyebrow)}</span>
-          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">{t(CONFIDENTIALITY.title)}</h3>
-          <span className="hair mt-8" />
-          <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(CONFIDENTIALITY.lead)}</p>
-          <Points intro={CONFIDENTIALITY.listIntro} items={CONFIDENTIALITY.items} />
+      {/* ═══ CONFIDENTIALITY — dark "vault" plate ═══ */}
+      <div id={`${chapter.id}-confidentiality`} className="relative overflow-hidden bg-navy-950 pb-28 pt-24 text-ground on-dark">
+        <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(135deg, #04101F 0%, #07182F 60%, #0A1F3B 100%)' }} />
+        <SignalField className="absolute inset-0 -z-10 opacity-35" color="#2C5490" pulseColor="#05875D" density={34000} />
+        <div className="shell relative">
+          <span className="inline-flex items-center gap-3 rounded-pill border border-white/15 px-4 py-2 text-green">
+            <Lock className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+            <span className="chapter-tag text-green">{t(CONFIDENTIALITY.eyebrow)}</span>
+          </span>
+          <h3 className="mt-6 max-w-reading font-sans text-ground" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
+            {t(CONFIDENTIALITY.title)}
+          </h3>
+          <p className="mt-8 max-w-reading text-lead text-ground/80">{t(CONFIDENTIALITY.lead)}</p>
+          <Points intro={CONFIDENTIALITY.listIntro} items={CONFIDENTIALITY.items} tone="dark" />
         </div>
       </div>
     </section>

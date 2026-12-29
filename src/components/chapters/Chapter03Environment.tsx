@@ -5,6 +5,7 @@ import { CONDUCT, PROPERTY, COMPLIANCE } from '@/data/content';
 import { cn } from '@/lib/cn';
 import { Beats, Points } from './Beats';
 import { CircuitPattern } from '@/components/visual/CircuitPattern';
+import { BorderBeam } from '@/components/magic/BorderBeam';
 import type { Localized } from '@/i18n/types';
 
 const chapter = CHAPTERS[2];
@@ -100,7 +101,8 @@ export function Chapter03Environment() {
         ))}
 
         <div className={cn('absolute bottom-24 z-20 max-w-sm md:max-w-md', isRTL ? 'right-6 md:right-10' : 'left-6 md:left-10')}>
-          <div className="rounded-md border border-white/15 bg-navy-950/75 p-5 backdrop-blur-md">
+          <div className="relative overflow-hidden rounded-md border border-white/15 bg-navy-950/75 p-5 backdrop-blur-md">
+            <BorderBeam size={80} duration={7} colorFrom="#05875D" colorTo="#19D084" borderWidth={1.5} />
             <p className="chapter-tag text-green">{t({ en: 'Hotspot', ar: 'نقطة تفاعلية' })}</p>
             <h4 className="mt-2 text-h2 text-ground">{t(active.label)}</h4>
             <p className="mt-2 text-small text-ground/80">{t(active.body)}</p>

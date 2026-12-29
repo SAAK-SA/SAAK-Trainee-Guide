@@ -1,16 +1,28 @@
 import { useLanguage } from '@/i18n/LanguageContext';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { STARTING, EXPERIENCE } from '@/data/content';
-import { cn } from '@/lib/cn';
-import { HeroSlot } from '@/r3f/HeroSlot';
-import { Beats, Points } from './Beats';
+import { Points } from './Beats';
+import { SignalField } from '@/components/visual/SignalField';
+import {
+  Building2, Users, Briefcase, Search, MessageSquare, Compass,
+  type LucideIcon,
+} from 'lucide-react';
 
 const chapter = CHAPTERS[1];
 
+const STEP_ICONS: Record<string, LucideIcon> = {
+  building: Building2, users: Users, briefcase: Briefcase,
+  search: Search, message: MessageSquare,
+};
+
 /**
- * Chapter 02 — Your Training Journey. Brings together STARTING (five
- * on-ramp beats) and EXPERIENCE (six ways to get the most from each
- * day). Hero is a reserved 3D slot for the training-notebook model.
+ * Chapter 02 — Your Training Journey (Version 3, elite · light register).
+ *
+ * Distinct personality: a numbered "journey path". The five STARTING
+ * beats become connected stations along a vertical circuit trace, each
+ * with its own number, icon and copy. The chapter then steps into a dark
+ * EXPERIENCE plate for the day-to-day habits — the chapter's one dark
+ * moment, keeping the site varied rather than uniformly dark.
  */
 export function Chapter02Journey() {
   const { t, isRTL } = useLanguage();
@@ -19,53 +31,90 @@ export function Chapter02Journey() {
     <section
       id={chapter.id}
       aria-labelledby={`${chapter.id}-title`}
-      className="relative isolate w-full bg-ground-200"
+      className="relative isolate w-full bg-ground"
     >
-      {/* HERO */}
-      <div className="relative flex min-h-[100svh] w-full items-center overflow-hidden">
-        <div className="shell relative z-10 grid flex-1 items-center gap-10 pt-[calc(var(--nav-height)+12px)] pb-[80px] lg:grid-cols-12 lg:gap-6">
-          <div className={cn('order-1 lg:col-span-7', isRTL ? 'lg:order-2' : 'lg:order-1')}>
-            <HeroSlot model="models/notebook.glb" label="Training notebook" tone="ivory" heightClass="h-[70vh]" />
-          </div>
-
-          <div className={cn('order-2 lg:col-span-5', isRTL ? 'lg:order-1' : 'lg:order-2')}>
-            <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/55">
-              <span>{t(REDESIGN_UI.productName)}</span>
-              <span aria-hidden="true">/</span>
-              <span className="text-green">{t({ en: 'Chapter Two', ar: 'الفصل الثاني' })}</span>
-            </p>
-
-            <h2 id={`${chapter.id}-title`} className="mt-5 text-display-xl text-navy-900">
-              {t({ en: 'Your training journey.', ar: 'رحلتك التدريبية.' })}
-            </h2>
-
-            <p className="mt-6 max-w-reading text-lead text-navy-900/70">
-              {t({
-                en: 'From your first day on site to the habits that will carry you through every stage of the programme.',
-                ar: 'من يومك الأول على الموقع إلى العادات التي ترافقك طوال مراحل البرنامج.',
-              })}
-            </p>
-          </div>
+      {/* ═══ HERO — compact light title plate + signal accent ═══ */}
+      <div className="relative flex min-h-[62svh] w-full items-center overflow-hidden bg-ground-200">
+        <SignalField className="absolute inset-0 -z-10 opacity-50" color="#193D70" pulseColor="#05875D" density={30000} />
+        <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'radial-gradient(900px 540px at 30% 50%, rgba(242,245,247,0) 0%, rgba(242,245,247,0.6) 70%, #F2F5F7 100%)' }} />
+        <div className="shell relative z-10 py-24">
+          <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(REDESIGN_UI.productName)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{t({ en: 'Chapter Two', ar: 'الفصل الثاني' })}</span>
+          </p>
+          <h2
+            id={`${chapter.id}-title`}
+            className="mt-6 max-w-4xl font-sans font-bold text-navy-900"
+            style={{ fontSize: 'clamp(2.6rem, 6.5vw, 5rem)', letterSpacing: '-0.028em', lineHeight: 1 }}
+          >
+            {t({ en: 'Your training', ar: 'رحلتك' })}{' '}
+            <span className="text-green">{t({ en: 'journey.', ar: 'التدريبية.' })}</span>
+          </h2>
+          <p className="mt-8 max-w-reading text-lead text-navy-900/75">
+            {t({
+              en: 'From your first day on site to the habits that will carry you through every stage of the programme.',
+              ar: 'من يومك الأول على الموقع إلى العادات التي ترافقك طوال مراحل البرنامج.',
+            })}
+          </p>
         </div>
       </div>
 
-      {/* STARTING */}
-      <div id={`${chapter.id}-starting`} className="bg-ground pb-28 pt-20">
+      {/* ═══ STARTING — numbered journey path ═══ */}
+      <div id={`${chapter.id}-starting`} className="bg-ground pb-28 pt-24">
         <div className="shell">
-          <span className="chapter-tag">{t(STARTING.eyebrow)}</span>
-          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">{t(STARTING.title)}</h3>
-          <span className="hair mt-8" />
+          <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(STARTING.eyebrow)}</span>
+          </p>
+          <h3 className="mt-6 max-w-reading font-sans text-navy-900" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
+            {t(STARTING.title)}
+          </h3>
           <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(STARTING.lead)}</p>
-          <Beats items={STARTING.items} columns={3} />
+
+          <ol className="relative mt-16 list-none p-0">
+            {/* vertical trace line */}
+            <span
+              aria-hidden="true"
+              className={isRTL ? 'absolute bottom-6 top-6 right-[27px] w-px' : 'absolute bottom-6 top-6 left-[27px] w-px'}
+              style={{ background: 'linear-gradient(to bottom, #05875D, rgba(5,135,93,0.15))' }}
+            />
+            {STARTING.items.map((item, i) => {
+              const Icon = STEP_ICONS[item.icon] ?? Compass;
+              return (
+                <li key={item.id} className="relative flex gap-7 pb-14 last:pb-0">
+                  <div className="relative z-10 flex-shrink-0">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-green/30 bg-ground text-green shadow-sm">
+                      <Icon className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" />
+                    </span>
+                  </div>
+                  <div className="pt-1">
+                    <span className="font-mono text-small font-semibold text-green" dir="ltr">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <h4 className="mt-1 font-sans text-h2 text-navy-900">{t(item.title)}</h4>
+                    <p className="mt-3 max-w-reading text-lead text-navy-900/70">{t(item.body)}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
 
-      {/* EXPERIENCE */}
-      <div id={`${chapter.id}-experience`} className="bg-navy-950 pb-28 pt-20 text-ground on-dark">
-        <div className="shell">
-          <span className="chapter-tag text-ground/60">{t(EXPERIENCE.eyebrow)}</span>
-          <h3 className="mt-4 max-w-reading text-h1 text-ground">{t(EXPERIENCE.title)}</h3>
-          <span className="hair mt-8 bg-white/15" />
+      {/* ═══ EXPERIENCE — dark plate ═══ */}
+      <div id={`${chapter.id}-experience`} className="relative overflow-hidden bg-navy-950 pb-28 pt-24 text-ground on-dark">
+        <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(135deg, #04101F 0%, #07182F 60%, #0A1F3B 100%)' }} />
+        <SignalField className="absolute inset-0 -z-10 opacity-35" color="#2C5490" pulseColor="#05875D" density={34000} />
+        <div className="shell relative">
+          <p className="inline-flex items-center gap-3 text-label uppercase text-ground/60">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(EXPERIENCE.eyebrow)}</span>
+          </p>
+          <h3 className="mt-6 max-w-reading font-sans text-ground" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
+            {t(EXPERIENCE.title)}
+          </h3>
           <p className="mt-8 max-w-reading text-lead text-ground/80">{t(EXPERIENCE.lead)}</p>
           <Points intro={EXPERIENCE.listIntro} items={EXPERIENCE.items} tone="dark" />
         </div>
