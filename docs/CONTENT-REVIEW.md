@@ -62,6 +62,7 @@ Owners by department:
 | 3.7 | Professional communication | **DRAFT** | HR | Confirm. |
 | 3.8 | Meetings & email etiquette | **PENDING** | Comms | Approved guidelines. |
 | 3.9 | Facilities & company property | **DRAFT** | Admin + HR | Merged from existing property section — confirm. |
+| 3.9a | Site floor plan (zones + labels) | **DRAFT** | Admin + Facilities | Representative schematic shown in chapter 03. Zone names, positions and amenities need confirmation against the real facility layout before publication; the SVG is data-driven so swapping in the approved layout is a one-file change. |
 | 3.10 | Accountability & compliance | **DRAFT** | HR + Legal | Merged — confirm wording. |
 
 ## CHAPTER 04 — Security & Safety / الأمن والسلامة

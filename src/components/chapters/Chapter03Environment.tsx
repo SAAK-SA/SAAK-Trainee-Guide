@@ -4,6 +4,7 @@ import { CONDUCT, PROPERTY, COMPLIANCE } from '@/data/content';
 import { cn } from '@/lib/cn';
 import { HeroSlot } from '@/r3f/HeroSlot';
 import { Beats, Points } from './Beats';
+import { FloorPlan } from './FloorPlan';
 
 const chapter = CHAPTERS[2];
 
@@ -88,6 +89,27 @@ export function Chapter03Environment() {
             </div>
             <p className="font-mono text-lead text-ground/85">{t(CONDUCT.hoursTime)}</p>
           </div>
+        </div>
+      </div>
+
+      {/* FLOOR PLAN — know the place */}
+      <div id={`${chapter.id}-floorplan`} className="bg-ground pb-20 pt-20 text-navy-900">
+        <div className="shell">
+          <span className="chapter-tag">
+            {t({ en: 'Section · Know the place', ar: 'القسم · اعرف المكان' })}
+          </span>
+          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">
+            {t({ en: 'The site, at a glance.', ar: 'المكان في لمحة.' })}
+          </h3>
+          <span className="hair mt-8" />
+          <p className="mt-8 max-w-reading text-lead text-navy-900/75">
+            {t({
+              en: 'A schematic layout of the facility — where you will arrive, where you will work, and where to go in an emergency. Click any zone to read about it.',
+              ar: 'مخطط توضيحي للمنشأة — أين تصل، وأين تعمل، وأين تذهب في حالات الطوارئ. انقر على أي منطقة لتقرأ عنها.',
+            })}
+          </p>
+
+          <FloorPlan />
         </div>
       </div>
 
