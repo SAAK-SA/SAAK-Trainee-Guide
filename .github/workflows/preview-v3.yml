@@ -1,0 +1,118 @@
+name: Deploy preview-v3 to GitHub Pages
+
+# Builds THREE sites together — production (main) at root,
+# interactive-redesign at /preview/, creative-redesign-v3 at /preview-v3/ —
+# so a push to the v3 branch surfaces its own URL without disturbing the
+# other two.
+#
+# Live URLs after this runs:
+#   https://saak-sa.github.io/SAAK-Trainee-Guide/           (main)
+#   https://saak-sa.github.io/SAAK-Trainee-Guide/preview/   (v2)
+#   https://saak-sa.github.io/SAAK-Trainee-Guide/preview-v3/ (v3)
+#
+# Triggered on push to creative-redesign-v3 only; pushing to other
+# branches still runs their own workflows and may wipe other subpaths,
+# so re-push creative-redesign-v3 if that ever happens.
+
+on:
+  push:
+    branches: [creative-redesign-v3]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # ─── 1) main at / ────────────────────────────────────────────────
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: main/package-lock.json
+      - name: Install (main)
+        working-directory: main
+        run: npm ci
+      - name: Build (main)
+        working-directory: main
+        env:
+          BASE_PATH: /SAAK-Trainee-Guide/
+        run: npm run build
+      - name: Stage main
+        run: |
+          mkdir -p dist-combined
+          cp -r main/dist/. dist-combined/
+
+      # ─── 2) interactive-redesign at /preview/ ───────────────────────
+      - name: Checkout interactive-redesign
+        uses: actions/checkout@v4
+        with: { ref: interactive-redesign, path: v2 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: v2/package-lock.json
+      - name: Install (v2)
+        working-directory: v2
+        run: npm ci
+      - name: Build (v2)
+        working-directory: v2
+        env:
+          BASE_PATH: /SAAK-Trainee-Guide/preview/
+        run: npm run build
+      - name: Stage v2
+        run: |
+          mkdir -p dist-combined/preview
+          cp -r v2/dist/. dist-combined/preview/
+
+      # ─── 3) creative-redesign-v3 at /preview-v3/ ────────────────────
+      - name: Checkout creative-redesign-v3
+        uses: actions/checkout@v4
+        with: { ref: creative-redesign-v3, path: v3 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: v3/package-lock.json
+      - name: Install (v3)
+        working-directory: v3
+        run: npm ci
+      - name: Build (v3)
+        working-directory: v3
+        env:
+          BASE_PATH: /SAAK-Trainee-Guide/preview-v3/
+        run: npm run build
+      - name: Stage v3
+        run: |
+          mkdir -p dist-combined/preview-v3
+          cp -r v3/dist/. dist-combined/preview-v3/
+
+      # ─── 4) Deploy all three ────────────────────────────────────────
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist-combined
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

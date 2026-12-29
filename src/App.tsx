@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { ActiveChapterProvider, useActiveChapter } from '@/components/chrome/ActiveChapterContext';
+import { useSmoothScroll } from '@/lib/useSmoothScroll';
 
 import { TopBar } from '@/components/chrome/TopBar';
 import { ReadingProgress } from '@/components/chrome/ReadingProgress';
@@ -41,6 +42,7 @@ function Chrome({ onOpenIndex }: { onOpenIndex: () => void }) {
 }
 
 function Page() {
+  useSmoothScroll();
   const [indexOpen, setIndexOpen] = useState(false);
   const closeIndex = useCallback(() => setIndexOpen(false), []);
 
