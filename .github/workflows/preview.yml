@@ -1,0 +1,109 @@
+name: Deploy preview to GitHub Pages
+
+# Builds BOTH the production branch (main) at the site root AND the
+# interactive-redesign branch at /preview/, so the live URL keeps working
+# unchanged while the preview is available at:
+#
+#   https://<owner>.github.io/SAAK-Trainee-Guide/preview/
+#
+# Triggered on push to interactive-redesign only — pushing to main still
+# runs the existing deploy.yml which deploys just the production build.
+# If you want to refresh the preview after a main-branch push, re-push
+# interactive-redesign (an empty commit works) and this workflow restores
+# the /preview/ path.
+
+on:
+  push:
+    branches: [interactive-redesign]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # ─── 1) Build the main branch at the site root ──────────────────
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+
+      - name: Setup Node.js (main)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: main/package-lock.json
+
+      - name: Install main dependencies
+        working-directory: main
+        run: npm ci
+
+      - name: Build main at /
+        working-directory: main
+        env:
+          BASE_PATH: /SAAK-Trainee-Guide/
+        run: npm run build
+
+      - name: Stage production output
+        run: |
+          mkdir -p dist-combined
+          cp -r main/dist/. dist-combined/
+
+      # ─── 2) Build interactive-redesign at /preview/ ─────────────────
+      - name: Checkout interactive-redesign
+        uses: actions/checkout@v4
+        with:
+          ref: interactive-redesign
+          path: preview
+
+      - name: Setup Node.js (preview)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: preview/package-lock.json
+
+      - name: Install preview dependencies
+        working-directory: preview
+        run: npm ci
+
+      - name: Build preview at /preview/
+        working-directory: preview
+        env:
+          BASE_PATH: /SAAK-Trainee-Guide/preview/
+        run: npm run build
+
+      - name: Stage preview output
+        run: |
+          mkdir -p dist-combined/preview
+          cp -r preview/dist/. dist-combined/preview/
+
+      # ─── 3) Deploy the combined artifact ────────────────────────────
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist-combined
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
