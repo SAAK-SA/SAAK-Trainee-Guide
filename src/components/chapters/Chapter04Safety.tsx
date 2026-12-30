@@ -73,6 +73,24 @@ export function Chapter04Safety() {
         </div>
       </div>
 
+      {/* ═══ IMAGE BAND — precision work under safe conditions ═══ */}
+      <div className="relative h-[44vh] min-h-[300px] w-full overflow-hidden">
+        <img
+          src={`${import.meta.env.BASE_URL}images/saak-pcb-work.webp`}
+          alt={t({ en: 'Precision work in a controlled environment', ar: 'عمل دقيق في بيئة مضبوطة' })}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: 'center 55%' }}
+        />
+        <div aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(4,13,28,0.25) 0%, rgba(4,13,28,0.1) 45%, rgba(4,13,28,0.8) 100%)' }} />
+        <div className="shell relative flex h-full items-end pb-10">
+          <div className="on-dark text-ground">
+            <p className="chapter-tag text-green">{t({ en: 'Precision & care', ar: 'دقّة وحرص' })}</p>
+            <p className="mt-2 max-w-2xl font-sans text-h2 text-ground">{t({ en: 'Careful hands, protected environment.', ar: 'أيدٍ حريصة، وبيئة محميّة.' })}</p>
+          </div>
+        </div>
+      </div>
+
       {/* ═══ CONFIDENTIALITY — dark "vault" plate ═══ */}
       <div id={`${chapter.id}-confidentiality`} data-nav-tone="dark" className="relative overflow-hidden bg-navy-950 pb-28 pt-24 text-ground on-dark">
         <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(135deg, #04101F 0%, #07182F 60%, #0A1F3B 100%)' }} />

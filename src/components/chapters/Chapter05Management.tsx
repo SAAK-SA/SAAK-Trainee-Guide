@@ -4,6 +4,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { cn } from '@/lib/cn';
 import { SignalField } from '@/components/visual/SignalField';
+import { CircuitPattern } from '@/components/visual/CircuitPattern';
 import { Checklists } from './Checklists';
 import type { Localized } from '@/i18n/types';
 
@@ -161,8 +162,9 @@ export function Chapter05Management() {
       </div>
 
       {/* FAQ — What should I do if */}
-      <div id={`${chapter.id}-faq`} className="bg-ground pb-28 pt-20">
-        <div className="shell">
+      <div id={`${chapter.id}-faq`} className="relative overflow-hidden bg-ground pb-28 pt-20">
+        <CircuitPattern className="absolute inset-y-0 end-0 -z-0 h-full w-[36%] opacity-60" color="#05875D" opacity={0.12} />
+        <div className="shell relative">
           <span className="chapter-tag">{t({ en: 'Section · Practical Q&A', ar: 'القسم · أسئلة عملية' })}</span>
           <h3 className="mt-4 max-w-reading text-h1 text-navy-900">
             {t({ en: 'What should I do if…', ar: 'ماذا أفعل إذا…' })}

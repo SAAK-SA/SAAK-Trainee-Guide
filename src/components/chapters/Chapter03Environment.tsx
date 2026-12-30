@@ -3,6 +3,7 @@ import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { CONDUCT, PROPERTY } from '@/data/content';
 import { Beats, Points } from './Beats';
 import { SignalField } from '@/components/visual/SignalField';
+import { CircuitPattern } from '@/components/visual/CircuitPattern';
 import { Clock } from 'lucide-react';
 
 const chapter = CHAPTERS[2];
@@ -90,8 +91,9 @@ export function Chapter03Environment() {
       </div>
 
       {/* ═══ PROPERTY — light plate ═══ */}
-      <div id={`${chapter.id}-property`} className="bg-ground pb-[var(--space-chapter)] pt-24">
-        <div className="shell">
+      <div id={`${chapter.id}-property`} className="relative overflow-hidden bg-ground pb-[var(--space-chapter)] pt-24">
+        <CircuitPattern className="absolute inset-y-0 end-0 -z-0 h-full w-[38%] opacity-60" color="#193D70" opacity={0.14} />
+        <div className="shell relative">
           <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
             <span className="inline-block h-px w-10 bg-green" />
             <span>{t(PROPERTY.eyebrow)}</span>

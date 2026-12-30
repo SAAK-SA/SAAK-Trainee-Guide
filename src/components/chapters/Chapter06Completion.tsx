@@ -5,6 +5,7 @@ import { ACKNOWLEDGEMENT, COMPLETION, CONTACT } from '@/data/content';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { cn } from '@/lib/cn';
 import { SignalField } from '@/components/visual/SignalField';
+import { CircuitPattern } from '@/components/visual/CircuitPattern';
 import { Points, Facts } from './Beats';
 
 const chapter = CHAPTERS[5];
@@ -135,8 +136,9 @@ export function Chapter06Completion() {
       </div>
 
       {/* CONTACT */}
-      <div id={`${chapter.id}-contact`} className="bg-ground pb-20 pt-20">
-        <div className="shell">
+      <div id={`${chapter.id}-contact`} className="relative overflow-hidden bg-ground pb-20 pt-20">
+        <CircuitPattern className="absolute inset-y-0 end-0 -z-0 h-full w-[36%] opacity-60" color="#193D70" opacity={0.12} />
+        <div className="shell relative">
           <span className="chapter-tag">{t(CONTACT.eyebrow)}</span>
           <h3 className="mt-4 max-w-reading text-h1 text-navy-900">{t(CONTACT.title)}</h3>
           <span className="hair mt-8" />
