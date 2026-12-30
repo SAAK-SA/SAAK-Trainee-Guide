@@ -36,6 +36,9 @@ export function Marquee({
   return (
     <div
       {...props}
+      // Force LTR flow so the translate math stays seamless even when the
+      // page is in Arabic (RTL) — otherwise the loop leaves a visible gap.
+      dir="ltr"
       className={cn(
         'group flex gap-[var(--marquee-gap,1rem)] overflow-hidden p-2',
         vertical ? 'flex-col' : 'flex-row',
@@ -48,7 +51,7 @@ export function Marquee({
           key={i}
           aria-hidden={i > 0 || undefined}
           className={cn(
-            'flex shrink-0 justify-around gap-[var(--marquee-gap,1rem)] motion-reduce:animate-none',
+            'flex shrink-0 justify-start gap-[var(--marquee-gap,1rem)] motion-reduce:animate-none',
             vertical ? 'flex-col animate-marquee-vertical' : 'flex-row animate-marquee',
             pauseOnHover &&
               'group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused]',

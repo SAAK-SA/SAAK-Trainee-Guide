@@ -88,7 +88,7 @@ export function Landing({ onStart, onOpenIndex }: LandingProps) {
       </div>
 
       {/* 4. Content grid */}
-      <div className="shell relative z-10 grid flex-1 items-center gap-10 pt-[calc(var(--nav-height)+16px)] pb-[96px] lg:grid-cols-12">
+      <div className="shell relative z-10 grid flex-1 items-center gap-10 pt-[calc(var(--nav-height)+16px)] pb-[150px] lg:grid-cols-12">
         {/* Text column */}
         <div className="lg:col-span-7">
           <div
@@ -103,7 +103,7 @@ export function Landing({ onStart, onOpenIndex }: LandingProps) {
             </p>
           </div>
 
-          <h1 id="landing-title" ref={titleRef} className="landing-title-v3 mt-8 text-ground" data-state="out">
+          <h1 id="landing-title" ref={titleRef} className="landing-title-v3 mt-5 text-ground" data-state="out">
             <span className="line">{t({ en: 'Welcome to', ar: 'مرحباً بك' })}</span>
             <span className="line relative text-green">
               {t({ en: 'SAAK', ar: 'في ساك' })}
@@ -114,14 +114,14 @@ export function Landing({ onStart, onOpenIndex }: LandingProps) {
             className="transition-all duration-700 ease-editorial"
             style={{ opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(16px)', transitionDelay: '650ms' }}
           >
-            <p className="mt-10 max-w-xl text-lead text-ground/85">
+            <p className="mt-6 max-w-xl text-lead text-ground/85">
               {t({
                 en: 'A guided journey through the people, places and processes that make up SAAK International — from your first day to your completion certificate.',
                 ar: 'رحلة موجّهة عبر الأشخاص والأماكن والعمليات التي تُشكّل ساك الدولية — من يومك الأول حتى شهادة إتمام التدريب.',
               })}
             </p>
 
-            <div className="mt-12 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={onStart}
@@ -140,7 +140,7 @@ export function Landing({ onStart, onOpenIndex }: LandingProps) {
               </button>
             </div>
 
-            <dl className="mt-14 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-6">
+            <dl className="mt-8 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-5">
               <div>
                 <dt className="chapter-tag text-ground/55">{t({ en: 'Chapters', ar: 'الفصول' })}</dt>
                 <dd className="v3-stat-num mt-2 text-ground" dir="ltr">06</dd>
@@ -167,16 +167,16 @@ export function Landing({ onStart, onOpenIndex }: LandingProps) {
           >
             <div
               ref={cardRef}
-              className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-xl border border-white/15 shadow-2xl"
+              className="relative mx-auto aspect-[4/5] w-full max-w-[300px] overflow-hidden rounded-xl border border-white/15 shadow-2xl"
               style={{ transformStyle: 'preserve-3d', transition: 'transform 300ms ease-out', willChange: 'transform' }}
             >
               <img
-                src={`${import.meta.env.BASE_URL}images/pcb-macro.webp`}
+                src={`${import.meta.env.BASE_URL}images/saak-pcb-work.webp`}
                 alt=""
                 aria-hidden="true"
                 loading="eager"
                 className="absolute inset-0 h-full w-full object-cover"
-                style={{ filter: 'contrast(1.12) saturate(1.1)' }}
+                style={{ filter: 'contrast(1.08) saturate(1.05)' }}
               />
               <div
                 aria-hidden="true"
@@ -196,7 +196,7 @@ export function Landing({ onStart, onOpenIndex }: LandingProps) {
 
       {/* 5. Keyword ribbon */}
       <div className="absolute inset-x-0 bottom-24 z-10 border-y border-white/10 bg-black/25 py-3 backdrop-blur-sm">
-        <Marquee pauseOnHover className="[--marquee-duration:42s]">
+        <Marquee pauseOnHover repeat={6} className="[--marquee-duration:42s]">
           {[
             { en: 'Precision Electronics', ar: 'إلكترونيات دقيقة' },
             { en: 'Innovation', ar: 'الابتكار' },

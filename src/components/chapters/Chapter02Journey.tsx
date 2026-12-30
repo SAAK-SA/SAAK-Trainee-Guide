@@ -61,20 +61,20 @@ export function Chapter02Journey() {
         </div>
       </div>
 
-      {/* ═══ IMAGE BAND — SAAK facility ═══ */}
-      <div className="relative h-[46vh] min-h-[320px] w-full overflow-hidden">
+      {/* ═══ IMAGE BAND — the SAAK team ═══ */}
+      <div className="relative h-[52vh] min-h-[340px] w-full overflow-hidden">
         <img
-          src={`${import.meta.env.BASE_URL}images/saak-building.webp`}
-          alt={t({ en: 'SAAK International facility', ar: 'مقرّ ساك الدولية' })}
+          src={`${import.meta.env.BASE_URL}images/saak-team.webp`}
+          alt={t({ en: 'The SAAK International team', ar: 'فريق ساك الدولية' })}
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ filter: 'contrast(1.05) saturate(0.98)', objectPosition: 'center 72%' }}
+          style={{ filter: 'contrast(1.03) saturate(1.0)', objectPosition: 'center 40%' }}
         />
-        <div aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(4,13,28,0.35) 0%, rgba(4,13,28,0.15) 45%, rgba(4,13,28,0.75) 100%)' }} />
+        <div aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(4,13,28,0.15) 0%, rgba(4,13,28,0.05) 40%, rgba(4,13,28,0.8) 100%)' }} />
         <div className="shell relative flex h-full items-end pb-10">
           <div className="on-dark text-ground">
-            <p className="chapter-tag text-green">{t({ en: 'On site', ar: 'في الموقع' })}</p>
-            <p className="mt-2 font-sans text-h2 text-ground">{t({ en: 'SAAK International — your workplace.', ar: 'ساك الدولية — مقرّ تدريبك.' })}</p>
+            <p className="chapter-tag text-green">{t({ en: 'The team', ar: 'الفريق' })}</p>
+            <p className="mt-2 font-sans text-h2 text-ground">{t({ en: 'You’re joining a team that builds together.', ar: 'أنت تنضم إلى فريق يبني معًا.' })}</p>
           </div>
         </div>
       </div>
