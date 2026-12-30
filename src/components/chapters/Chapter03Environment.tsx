@@ -1,6 +1,6 @@
 import { useLanguage } from '@/i18n/LanguageContext';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
-import { CONDUCT, PROPERTY, COMPLIANCE } from '@/data/content';
+import { CONDUCT, PROPERTY } from '@/data/content';
 import { Beats, Points } from './Beats';
 import { SignalField } from '@/components/visual/SignalField';
 import { Clock } from 'lucide-react';
@@ -90,7 +90,7 @@ export function Chapter03Environment() {
       </div>
 
       {/* ═══ PROPERTY — light plate ═══ */}
-      <div id={`${chapter.id}-property`} className="bg-ground pb-20 pt-24">
+      <div id={`${chapter.id}-property`} className="bg-ground pb-[var(--space-chapter)] pt-24">
         <div className="shell">
           <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
             <span className="inline-block h-px w-10 bg-green" />
@@ -101,21 +101,6 @@ export function Chapter03Environment() {
           </h3>
           <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(PROPERTY.lead)}</p>
           <Points intro={PROPERTY.listIntro} items={PROPERTY.items} />
-        </div>
-      </div>
-
-      {/* ═══ COMPLIANCE — light plate ═══ */}
-      <div id={`${chapter.id}-compliance`} className="bg-ground-200 pb-[var(--space-chapter)] pt-24">
-        <div className="shell">
-          <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
-            <span className="inline-block h-px w-10 bg-green" />
-            <span>{t(COMPLIANCE.eyebrow)}</span>
-          </p>
-          <h3 className="mt-6 max-w-reading font-sans text-navy-900" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
-            {t(COMPLIANCE.title)}
-          </h3>
-          <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(COMPLIANCE.lead)}</p>
-          <Points intro={COMPLIANCE.listIntro} items={COMPLIANCE.items} />
         </div>
       </div>
     </section>

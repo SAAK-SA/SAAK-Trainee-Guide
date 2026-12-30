@@ -61,6 +61,24 @@ export function Chapter02Journey() {
         </div>
       </div>
 
+      {/* ═══ IMAGE BAND — SAAK facility ═══ */}
+      <div className="relative h-[46vh] min-h-[320px] w-full overflow-hidden">
+        <img
+          src={`${import.meta.env.BASE_URL}images/saak-building.webp`}
+          alt={t({ en: 'SAAK International facility', ar: 'مقرّ ساك الدولية' })}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ filter: 'contrast(1.05) saturate(0.98)', objectPosition: 'center 72%' }}
+        />
+        <div aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(4,13,28,0.35) 0%, rgba(4,13,28,0.15) 45%, rgba(4,13,28,0.75) 100%)' }} />
+        <div className="shell relative flex h-full items-end pb-10">
+          <div className="on-dark text-ground">
+            <p className="chapter-tag text-green">{t({ en: 'On site', ar: 'في الموقع' })}</p>
+            <p className="mt-2 font-sans text-h2 text-ground">{t({ en: 'SAAK International — your workplace.', ar: 'ساك الدولية — مقرّ تدريبك.' })}</p>
+          </div>
+        </div>
+      </div>
+
       {/* ═══ STARTING — numbered journey path ═══ */}
       <div id={`${chapter.id}-starting`} className="bg-ground pb-28 pt-24">
         <div className="shell">
