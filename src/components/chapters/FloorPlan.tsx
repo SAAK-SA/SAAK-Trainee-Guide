@@ -138,6 +138,20 @@ export function FloorPlan() {
         </div>
       </div>
 
+      {/* Tap hint — fades out once a room is open */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute left-1/2 top-4 z-10 -translate-x-1/2 rounded-pill border border-green/25 bg-ground/92 px-4 py-2 text-small font-medium text-navy-900/80 shadow-sm backdrop-blur-sm transition-opacity duration-300',
+          selected ? 'opacity-0' : 'opacity-100',
+        )}
+      >
+        <span className="inline-flex items-center gap-2">
+          <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-green" />
+          {t({ en: 'Tap any coloured room to see what it is', ar: 'انقر على أي غرفة ملوّنة لمعرفة ما هي' })}
+        </span>
+      </div>
+
       {/* Zoom / reset / fullscreen controls */}
       <div
         data-no-pan
