@@ -116,8 +116,8 @@ export function Landing({ onStart, onOpenIndex }: LandingProps) {
           >
             <p className="mt-6 max-w-xl text-lead text-ground/85">
               {t({
-                en: 'A guided journey through the people, places and processes that make up SAAK International — from your first day to your completion certificate.',
-                ar: 'رحلة موجّهة عبر الأشخاص والأماكن والعمليات التي تُشكّل ساك الدولية — من يومك الأول حتى شهادة إتمام التدريب.',
+                en: 'Your interactive training guide at SAAK International — with you step by step, from your first day to the end of your training.',
+                ar: 'دليلك التفاعلي لتدريبك في ساك الدولية — يرافقك خطوة بخطوة من يومك الأول حتى إتمام تدريبك.',
               })}
             </p>
 

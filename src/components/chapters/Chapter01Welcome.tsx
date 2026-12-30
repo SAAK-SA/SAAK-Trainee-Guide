@@ -60,8 +60,8 @@ export function Chapter01Welcome() {
             </h2>
             <p className="mt-8 max-w-reading text-lead text-navy-900/75">
               {t({
-                en: 'A Saudi company in precision electronics, an elite team, and the values that drive us. Before you walk through the door, meet the people behind it.',
-                ar: 'شركة سعودية في الإلكترونيات الدقيقة، فريق متخصص، وقيم تحرّكنا. قبل أن تدخل من الباب، تعرَّف على من يقف خلفه.',
+                en: 'SAAK International is a leading Saudi company in precision electronics. Before your training begins, get to know the company you are joining — its leadership, its team, and the values that guide its work.',
+                ar: 'ساك الدولية شركة سعودية رائدة في الإلكترونيات الدقيقة. قبل أن تبدأ رحلتك التدريبية، تعرَّف على الشركة التي تنضمّ إليها — قيادتها وفريقها والقيم التي توجّه عملها.',
               })}
             </p>
             <a
