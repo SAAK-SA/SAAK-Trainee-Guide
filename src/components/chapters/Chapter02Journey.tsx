@@ -74,7 +74,7 @@ export function Chapter02Journey() {
         <div className="shell relative flex h-full items-end pb-10">
           <div className="on-dark text-ground">
             <p className="chapter-tag text-green">{t({ en: 'The team', ar: 'الفريق' })}</p>
-            <p className="mt-2 font-sans text-h2 text-ground">{t({ en: 'You’re joining a team that builds together.', ar: 'أنت تنضم إلى فريق يبني معًا.' })}</p>
+            <p className="mt-2 font-sans text-h2 text-ground">{t({ en: 'SAAK International — we build together.', ar: 'ساك الدولية — نبني معًا.' })}</p>
           </div>
         </div>
       </div>

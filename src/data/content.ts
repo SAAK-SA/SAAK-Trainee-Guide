@@ -170,7 +170,7 @@ export const LEADERSHIP_TEAM = {
 /* ── About (02) ────────────────────────────────────────────────────────── */
 
 export const ABOUT = {
-  eyebrow: { en: 'SECTION 02 · ABOUT SAAK INTERNATIONAL', ar: 'القسم ٠٢ · عن ساك الدولية' } satisfies Localized,
+  eyebrow: { en: 'SECTION 02 · ABOUT SAAK INTERNATIONAL', ar: 'القسم 02 · عن ساك الدولية' } satisfies Localized,
   title: { en: 'Who we are.', ar: 'من نحن.' } satisfies Localized,
   lead: {
     en: 'SAAK International was founded by an elite group of specialists in engineering, technical and administrative fields, whose efforts have established the company as a leading Saudi name applying international quality standards in precision electronic systems.',
@@ -224,7 +224,7 @@ export const ABOUT = {
 /* ── Vision & Values (03) ──────────────────────────────────────────────── */
 
 export const VISION = {
-  eyebrow: { en: 'SECTION 03 · VISION & VALUES', ar: 'القسم ٠٣ · الرؤية والقيم' } satisfies Localized,
+  eyebrow: { en: 'SECTION 03 · VISION & VALUES', ar: 'القسم 03 · الرؤية والقيم' } satisfies Localized,
   title: { en: 'Our vision, mission and values.', ar: 'رؤيتنا ورسالتنا وقيمنا.' } satisfies Localized,
 
   visionLabel: { en: 'Our Vision', ar: 'رؤيتنا' } satisfies Localized,
@@ -283,7 +283,7 @@ export const VISION = {
 /* ── Starting Your Training (04) ───────────────────────────────────────── */
 
 export const STARTING = {
-  eyebrow: { en: 'SECTION 04 · STARTING YOUR TRAINING', ar: 'القسم ٠٤ · بداية التدريب' } satisfies Localized,
+  eyebrow: { en: 'SECTION 04 · STARTING YOUR TRAINING', ar: 'القسم 04 · بداية التدريب' } satisfies Localized,
   title: { en: 'Begin your experience with confidence.', ar: 'ابدأ تجربتك بثقة.' } satisfies Localized,
   lead: {
     en: 'Starting your training is your opportunity to get to know the workplace, your team, and the tasks connected to your field.',
@@ -341,7 +341,7 @@ export const STARTING = {
 /* ── Training Experience (05) ──────────────────────────────────────────── */
 
 export const EXPERIENCE = {
-  eyebrow: { en: 'SECTION 05 · YOUR TRAINING EXPERIENCE', ar: 'القسم ٠٥ · تجربة التدريب' } satisfies Localized,
+  eyebrow: { en: 'SECTION 05 · YOUR TRAINING EXPERIENCE', ar: 'القسم 05 · تجربة التدريب' } satisfies Localized,
   title: { en: 'Learn from the workplace.', ar: 'تعلّم من بيئة العمل.' } satisfies Localized,
   lead: {
     en: 'Training at SAAK International is an opportunity to experience a real workplace environment and connect academic knowledge with practical application.',
@@ -400,7 +400,7 @@ export const EXPERIENCE = {
 /* ── Workplace Conduct (06) ────────────────────────────────────────────── */
 
 export const CONDUCT = {
-  eyebrow: { en: 'SECTION 06 · WORKPLACE CONDUCT', ar: 'القسم ٠٦ · بيئة العمل والسلوك المهني' } satisfies Localized,
+  eyebrow: { en: 'SECTION 06 · WORKPLACE CONDUCT', ar: 'القسم 06 · بيئة العمل والسلوك المهني' } satisfies Localized,
   title: { en: 'Be part of a professional environment.', ar: 'كن جزءًا من بيئة عمل احترافية.' } satisfies Localized,
   lead: {
     en: 'The workplace at SAAK International is built on respect, professionalism, and collaboration. These are the standards we all uphold.',
@@ -464,7 +464,7 @@ export const CONDUCT = {
 /* ── Safety & Security (07) ────────────────────────────────────────────── */
 
 export const SAFETY = {
-  eyebrow: { en: 'SECTION 07 · SAFETY & SECURITY', ar: 'القسم ٠٧ · السلامة والأمن' } satisfies Localized,
+  eyebrow: { en: 'SECTION 07 · SAFETY & SECURITY', ar: 'القسم 07 · السلامة والأمن' } satisfies Localized,
   title: { en: 'Your safety is our shared responsibility.', ar: 'سلامتك مسؤوليتنا جميعًا.' } satisfies Localized,
   lead: {
     en: 'Safety is an essential part of the workplace at SAAK International. Make sure you understand and follow the instructions throughout your training.',
@@ -513,7 +513,7 @@ export const SAFETY = {
 /* ── Confidentiality (08) ──────────────────────────────────────────────── */
 
 export const CONFIDENTIALITY = {
-  eyebrow: { en: 'SECTION 08 · CONFIDENTIALITY', ar: 'القسم ٠٨ · السرية وحماية المعلومات' } satisfies Localized,
+  eyebrow: { en: 'SECTION 08 · CONFIDENTIALITY', ar: 'القسم 08 · السرية وحماية المعلومات' } satisfies Localized,
   title: { en: 'Keep what you learn confidential.', ar: 'حافظ على سرية ما تتعلمه.' } satisfies Localized,
   lead: {
     en: 'As part of a specialized workplace, you may have access to company or client information, documents, processes, or technologies during your training.',
@@ -565,7 +565,7 @@ export const CONFIDENTIALITY = {
 /* ── Company Property (09) ─────────────────────────────────────────────── */
 
 export const PROPERTY = {
-  eyebrow: { en: 'SECTION 09 · USE OF COMPANY PROPERTY', ar: 'القسم ٠٩ · استخدام ممتلكات الشركة' } satisfies Localized,
+  eyebrow: { en: 'SECTION 09 · USE OF COMPANY PROPERTY', ar: 'القسم 09 · استخدام ممتلكات الشركة' } satisfies Localized,
   title: { en: 'Handle it responsibly.', ar: 'تعامل معها بمسؤولية.' } satisfies Localized,
   lead: {
     en: 'Equipment, devices, or tools may be provided to you during your training.',
@@ -617,7 +617,7 @@ export const PROPERTY = {
 /* ── Guidelines & Compliance (10) ──────────────────────────────────────── */
 
 export const COMPLIANCE = {
-  eyebrow: { en: 'SECTION 10 · GUIDELINES & COMPLIANCE', ar: 'القسم ١٠ · التعليمات والالتزام' } satisfies Localized,
+  eyebrow: { en: 'SECTION 10 · GUIDELINES & COMPLIANCE', ar: 'القسم 10 · التعليمات والالتزام' } satisfies Localized,
   title: { en: 'Your responsibility during training.', ar: 'مسؤوليتك خلال فترة التدريب.' } satisfies Localized,
   lead: {
     en: 'Trainees are expected to comply with SAAK International policies and instructions throughout their time with the company.',
@@ -683,7 +683,7 @@ export const COMPLIANCE = {
 /* ── Contact & Support (11) ────────────────────────────────────────────── */
 
 export const CONTACT = {
-  eyebrow: { en: 'SECTION 11 · CONTACT & SUPPORT', ar: 'القسم ١١ · التواصل والدعم' } satisfies Localized,
+  eyebrow: { en: 'SECTION 11 · CONTACT & SUPPORT', ar: 'القسم 11 · التواصل والدعم' } satisfies Localized,
   title: { en: 'We’re here to help.', ar: 'نحن هنا لمساعدتك.' } satisfies Localized,
   lead: {
     en: 'During your training, you may have questions about your tasks, procedures, or any aspect of your training experience. Do not hesitate to ask for support or clarification when needed.',
@@ -699,7 +699,7 @@ export const CONTACT = {
     {
       id: 'contact-phone',
       label: { en: 'Phone', ar: 'رقم التواصل' },
-      value: { en: '+966 55 168 8938', ar: '+٩٦٦ ٥٥ ١٦٨ ٨٩٣٨' },
+      value: { en: '+966 55 168 8938', ar: '+966 55 168 8938' },
     },
     {
       id: 'contact-email',
@@ -712,7 +712,7 @@ export const CONTACT = {
 /* ── Completing Your Training (12) ─────────────────────────────────────── */
 
 export const COMPLETION = {
-  eyebrow: { en: 'SECTION 12 · COMPLETING YOUR TRAINING', ar: 'القسم ١٢ · ختام فترة التدريب' } satisfies Localized,
+  eyebrow: { en: 'SECTION 12 · COMPLETING YOUR TRAINING', ar: 'القسم 12 · ختام فترة التدريب' } satisfies Localized,
   title: { en: 'Make your experience a starting point.', ar: 'اجعل تجربتك نقطة انطلاق.' } satisfies Localized,
   lead: {
     en: 'Completing your training is not the end of the experience, but a step toward your professional journey. Take the knowledge, feedback, and skills you gained during your time at SAAK International and carry them forward into your career.',
@@ -764,7 +764,7 @@ export const COMPLETION = {
 /* ── Acknowledgement (13) ──────────────────────────────────────────────── */
 
 export const ACKNOWLEDGEMENT = {
-  eyebrow: { en: 'SECTION 13 · ACKNOWLEDGEMENT', ar: 'القسم ١٣ · الإقرار والتعهد' } satisfies Localized,
+  eyebrow: { en: 'SECTION 13 · ACKNOWLEDGEMENT', ar: 'القسم 13 · الإقرار والتعهد' } satisfies Localized,
   title: { en: 'The final step.', ar: 'الخطوة الأخيرة.' } satisfies Localized,
   statement: {
     en: 'I acknowledge that I have read the SAAK International Trainee Guide and agree to comply with the applicable policies, regulations, and instructions, including safety, security, and confidentiality requirements throughout my training period.',
@@ -786,7 +786,7 @@ export const ACKNOWLEDGEMENT = {
   fullNameLabel: { en: 'Full Name', ar: 'الاسم الكامل' } satisfies Localized,
   fullNamePlaceholder: { en: 'Enter your full name', ar: 'أدخل اسمك الكامل' } satisfies Localized,
   periodLabel: { en: 'Training Period', ar: 'فترة التدريب' } satisfies Localized,
-  periodPlaceholder: { en: 'e.g. Jan 2026 – Apr 2026', ar: 'مثال: يناير ٢٠٢٦ – أبريل ٢٠٢٦' } satisfies Localized,
+  periodPlaceholder: { en: 'e.g. Jan 2026 – Apr 2026', ar: 'مثال: يناير 2026 – أبريل 2026' } satisfies Localized,
   consent: {
     en: 'I have read and agree to this acknowledgement',
     ar: 'لقد قرأت هذا الإقرار وأوافق عليه',
