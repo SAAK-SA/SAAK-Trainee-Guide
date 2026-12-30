@@ -103,9 +103,9 @@ export function Landing({ onStart, onOpenIndex }: LandingProps) {
           </div>
 
           <h1 id="landing-title" ref={titleRef} className="landing-title-v3 mt-8 text-ground" data-state="out">
-            <span className="line">{t({ en: 'INSIDE', ar: 'داخل' })}</span>
+            <span className="line">{t({ en: 'Welcome to', ar: 'مرحباً بك' })}</span>
             <span className="line relative text-green">
-              {t({ en: 'SAAK', ar: 'ساك' })}
+              {t({ en: 'SAAK', ar: 'في ساك' })}
             </span>
           </h1>
 

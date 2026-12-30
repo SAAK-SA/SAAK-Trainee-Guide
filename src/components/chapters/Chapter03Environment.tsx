@@ -1,279 +1,123 @@
-import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { CONDUCT, PROPERTY, COMPLIANCE } from '@/data/content';
-import { cn } from '@/lib/cn';
 import { Beats, Points } from './Beats';
-import { CircuitPattern } from '@/components/visual/CircuitPattern';
-import { BorderBeam } from '@/components/magic/BorderBeam';
-import type { Localized } from '@/i18n/types';
+import { SignalField } from '@/components/visual/SignalField';
+import { Clock } from 'lucide-react';
 
 const chapter = CHAPTERS[2];
 
-interface Hotspot {
-  id: string;
-  top: string;
-  left: string;
-  label: Localized;
-  body: Localized;
-}
-
 /**
- * Chapter 03 — Inside the Factory (Version 3).
+ * Chapter 03 — The Work Environment (Version 3, elite · varied register).
  *
- * Cinematic opening: full-bleed PCB conveyor photograph with interactive
- * hotspots. Scroll continues into a three-image editorial strip showing
- * the manufacturing journey, then the approved conduct / property /
- * compliance beats on a dark industrial plate.
+ * The factory/PCB visual theme was removed per request. The chapter now
+ * carries the essential handbook content for the workplace:
+ *   - CONDUCT + working hours (dark plate — the chapter's dark moment).
+ *   - PROPERTY (company property / equipment care).
+ *   - COMPLIANCE (policies & regulations).
  */
 export function Chapter03Environment() {
-  const { t, isRTL } = useLanguage();
-  const base = import.meta.env.BASE_URL;
-  const [activeId, setActiveId] = useState<string>('component');
-
-  const hotspots: Hotspot[] = [
-    {
-      id: 'board',
-      top: '70%',
-      left: '34%',
-      label: { en: 'The board', ar: 'اللوحة' },
-      body: {
-        en: 'A finished PCB moves down the conveyor after assembly, ready for the next quality step.',
-        ar: 'لوحة طابعة منتهية تنتقل على الحزام الناقل بعد التجميع، جاهزة للخطوة التالية في الجودة.',
-      },
-    },
-    {
-      id: 'component',
-      top: '32%',
-      left: '48%',
-      label: { en: 'The component', ar: 'المكوّن' },
-      body: {
-        en: 'Precision electronic components — relays, controllers, passives — placed to the millimetre.',
-        ar: 'مكوّنات إلكترونية دقيقة — مُرحّلات، متحكّمات، عناصر سلبية — تُركَّب بدقّة الملّيمتر.',
-      },
-    },
-    {
-      id: 'conveyor',
-      top: '18%',
-      left: '14%',
-      label: { en: 'The rail', ar: 'السكّة' },
-      body: {
-        en: 'The rail that keeps every board aligned as it travels through pick-and-place stations.',
-        ar: 'السكّة التي تحافظ على استقامة كل لوحة أثناء انتقالها بين محطات التركيب الآلي.',
-      },
-    },
-  ];
-
-  const active = hotspots.find((h) => h.id === activeId) ?? hotspots[0];
+  const { t } = useLanguage();
 
   return (
     <section
       id={chapter.id}
       aria-labelledby={`${chapter.id}-title`}
-      className="relative isolate w-full bg-navy-950 text-ground on-dark"
+      className="relative isolate w-full bg-ground"
     >
-      {/* ═══ HERO — full-bleed PCB conveyor + hotspots ═══ */}
-      <div className="relative flex min-h-[100svh] w-full items-end overflow-hidden">
-        <img
-          src={`${base}images/pcb-conveyor.webp`}
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          className="absolute inset-0 -z-20 h-full w-full object-cover"
-          style={{ filter: 'contrast(1.1) saturate(1.1)' }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10"
-          style={{
-            background: 'linear-gradient(180deg, rgba(4,10,24,0.5) 0%, rgba(4,10,24,0.2) 35%, rgba(4,10,24,0.9) 100%)',
-          }}
-        />
-
-        {hotspots.map((h) => (
-          <HotspotMarker
-            key={h.id}
-            hotspot={h}
-            active={h.id === activeId}
-            onSelect={() => setActiveId(h.id)}
-            isRTL={isRTL}
-          />
-        ))}
-
-        <div className={cn('absolute bottom-24 z-20 max-w-sm md:max-w-md', isRTL ? 'right-6 md:right-10' : 'left-6 md:left-10')}>
-          <div className="relative overflow-hidden rounded-md border border-white/15 bg-navy-950/75 p-5 backdrop-blur-md">
-            <BorderBeam size={80} duration={7} colorFrom="#05875D" colorTo="#19D084" borderWidth={1.5} />
-            <p className="chapter-tag text-green">{t({ en: 'Hotspot', ar: 'نقطة تفاعلية' })}</p>
-            <h4 className="mt-2 text-h2 text-ground">{t(active.label)}</h4>
-            <p className="mt-2 text-small text-ground/80">{t(active.body)}</p>
-          </div>
-        </div>
-
-        <div className="relative z-10 w-full pb-28 pt-[calc(var(--nav-height)+16px)]">
-          <div className="shell">
-            <div className={cn('max-w-xl md:ms-auto md:max-w-2xl', isRTL ? 'md:text-right' : 'md:text-left')}>
-              <p className="inline-flex items-center gap-3 text-label uppercase text-ground/70">
-                <span className="inline-block h-px w-10 bg-green" />
-                <span>{t(REDESIGN_UI.productName)}</span>
-                <span aria-hidden="true">·</span>
-                <span>{t({ en: 'Chapter Three', ar: 'الفصل الثالث' })}</span>
-              </p>
-              <h2
-                id={`${chapter.id}-title`}
-                className="mt-6 font-sans font-bold leading-[0.95] text-ground"
-                style={{ fontSize: 'clamp(2.5rem, 7vw, 5.5rem)', letterSpacing: '-0.025em', textShadow: '0 4px 24px rgba(0,0,0,0.4)' }}
-              >
-                {t({ en: 'Inside the factory.', ar: 'داخل المصنع.' })}
-              </h2>
-              <p className="mt-6 max-w-xl text-lead text-ground/80">
-                {t({
-                  en: 'Where precision electronic systems are designed, placed and tested — the workplace you will experience every day.',
-                  ar: 'حيث تُصمَّم الأنظمة الإلكترونية الدقيقة وتُركَّب وتُختبر — بيئة العمل التي ستعيشها كل يوم.',
-                })}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ═══ EDITORIAL STRIP — three manufacturing stages ═══ */}
-      <div className="bg-navy-950 pt-20">
-        <div className="shell">
-          <span className="chapter-tag text-ground/60">
-            {t({ en: '03 / Manufacturing', ar: '٠٣ / التصنيع' })}
-          </span>
-          <h3
-            className="mt-4 max-w-reading font-sans text-ground"
-            style={{ fontSize: 'clamp(1.8rem, 3.5vw, 2.6rem)', fontWeight: 600, lineHeight: 1.2, letterSpacing: '-0.015em' }}
+      {/* ═══ HERO — compact light plate + signal accent ═══ */}
+      <div className="relative flex min-h-[62svh] w-full items-center overflow-hidden bg-ground-200">
+        <SignalField className="absolute inset-0 -z-10 opacity-50" color="#193D70" pulseColor="#05875D" density={30000} />
+        <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'radial-gradient(900px 540px at 30% 50%, rgba(242,245,247,0) 0%, rgba(242,245,247,0.6) 70%, #F2F5F7 100%)' }} />
+        <div className="shell relative z-10 py-24">
+          <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(REDESIGN_UI.productName)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{t({ en: 'Chapter Three', ar: 'الفصل الثالث' })}</span>
+          </p>
+          <h2
+            id={`${chapter.id}-title`}
+            className="mt-6 max-w-4xl font-sans font-bold text-navy-900"
+            style={{ fontSize: 'clamp(2.6rem, 6.5vw, 5rem)', letterSpacing: '-0.028em', lineHeight: 1 }}
           >
+            {t({ en: 'The work', ar: 'بيئة' })}{' '}
+            <span className="text-green">{t({ en: 'environment.', ar: 'العمل.' })}</span>
+          </h2>
+          <p className="mt-8 max-w-reading text-lead text-navy-900/75">
             {t({
-              en: 'From component to completed board, in three steps.',
-              ar: 'من المكوّن إلى اللوحة المنتهية في ثلاث خطوات.',
+              en: 'How we conduct ourselves day to day, how we care for company property, and the policies that keep everyone aligned.',
+              ar: 'كيف نتصرّف يوميًا، وكيف نحافظ على ممتلكات الشركة، والسياسات التي تبقينا جميعًا على نفس المسار.',
             })}
-          </h3>
-        </div>
-
-        <div className="mt-12 grid gap-1 md:grid-cols-3">
-          {[
-            { img: 'pcb-assembly.webp',  tag: '01', title: { en: 'Assembly',   ar: 'التجميع' }, body: { en: 'Precision placement of every chip, relay and passive component on the board.',           ar: 'تركيب دقيق لكل شريحة ومُرحّل ومكوّن سلبي على اللوحة.' } },
-            { img: 'pcb-soldering.webp', tag: '02', title: { en: 'Soldering',  ar: 'اللحام' },  body: { en: 'Focused rework and fine soldering with hot-air stations under magnified inspection.', ar: 'عمل دقيق وإعادة لحام تحت محطات الهواء الساخن والفحص المكبّر.' } },
-            { img: 'pcb-macro.webp',     tag: '03', title: { en: 'Inspection', ar: 'الفحص' },   body: { en: 'The finished board travels through inspection before it earns its serial number.',    ar: 'تمرّ اللوحة المنتهية بالفحص قبل أن تحصل على رقمها التسلسلي.' } },
-          ].map((stage) => (
-            <figure key={stage.tag} className="group relative overflow-hidden bg-black">
-              <img
-                src={`${base}images/${stage.img}`}
-                alt=""
-                loading="lazy"
-                className="h-[62vh] w-full object-cover transition-transform duration-[1200ms] ease-editorial group-hover:scale-[1.04]"
-                style={{ filter: 'contrast(1.05)' }}
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0"
-                style={{ background: 'linear-gradient(180deg, rgba(4,10,24,0.05) 0%, rgba(4,10,24,0.85) 100%)' }}
-              />
-              <figcaption className="absolute inset-x-0 bottom-0 p-6 md:p-8">
-                <p className="chapter-tag text-green">{stage.tag}</p>
-                <h4 className="mt-2 text-h2 text-ground">{t(stage.title)}</h4>
-                <p className="mt-2 max-w-xs text-small text-ground/80">{t(stage.body)}</p>
-              </figcaption>
-            </figure>
-          ))}
+          </p>
+          <a
+            href={`#${chapter.id}-conduct`}
+            className="mt-10 inline-flex items-center gap-3 rounded-pill bg-green px-7 py-3.5 text-small font-semibold text-ground transition-transform duration-base ease-editorial hover:-translate-y-0.5"
+          >
+            {t({ en: 'Start the chapter', ar: 'ابدأ الفصل' })}
+          </a>
         </div>
       </div>
 
-      {/* ═══ CONDUCT + hours block ═══ */}
-      <div id={`${chapter.id}-conduct`} className="relative overflow-hidden bg-navy-950 pb-20 pt-24">
-        <CircuitPattern
-          className={cn('absolute inset-y-0 w-[32%]', isRTL ? 'right-0' : 'left-0')}
-          color="#05875D"
-          opacity={0.22}
-        />
+      {/* ═══ CONDUCT + working hours — dark plate ═══ */}
+      <div id={`${chapter.id}-conduct`} className="relative overflow-hidden bg-navy-950 pb-24 pt-24 text-ground on-dark">
+        <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(135deg, #04101F 0%, #07182F 60%, #0A1F3B 100%)' }} />
+        <SignalField className="absolute inset-0 -z-10 opacity-35" color="#2C5490" pulseColor="#05875D" density={34000} />
         <div className="shell relative">
-          <span className="chapter-tag text-ground/60">{t(CONDUCT.eyebrow)}</span>
-          <h3
-            className="mt-4 max-w-reading font-sans text-ground"
-            style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', fontWeight: 600, lineHeight: 1.25 }}
-          >
+          <p className="inline-flex items-center gap-3 text-label uppercase text-ground/60">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(CONDUCT.eyebrow)}</span>
+          </p>
+          <h3 className="mt-6 max-w-reading font-sans text-ground" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
             {t({ en: 'How we show up, every day.', ar: 'كيف نحضر، كل يوم.' })}
           </h3>
           <p className="mt-8 max-w-reading text-lead text-ground/80">{t(CONDUCT.lead)}</p>
           <Beats items={CONDUCT.items} tone="dark" columns={3} />
 
-          <div className="mt-16 flex flex-col gap-6 rounded-md border border-white/15 bg-white/5 p-8 md:flex-row md:items-center md:justify-between">
-            <div>
-              <span className="chapter-tag text-green">{t(CONDUCT.hoursLabel)}</span>
-              <p className="mt-2 text-h2 text-ground">{t(CONDUCT.hoursDays)}</p>
+          <div className="mt-16 flex flex-col gap-6 overflow-hidden rounded-xl border border-white/15 bg-white/5 p-8 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-center gap-4">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-green/15 text-green ring-1 ring-green/25">
+                <Clock className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <div>
+                <span className="chapter-tag text-green">{t(CONDUCT.hoursLabel)}</span>
+                <p className="mt-1 text-h2 text-ground">{t(CONDUCT.hoursDays)}</p>
+              </div>
             </div>
-            <p className="font-mono text-lead text-ground/85">{t(CONDUCT.hoursTime)}</p>
+            <p className="font-mono text-lead text-ground/85" dir="ltr">{t(CONDUCT.hoursTime)}</p>
           </div>
         </div>
       </div>
 
-      {/* ═══ PROPERTY + COMPLIANCE ═══ */}
-      <div id={`${chapter.id}-property`} className="bg-navy-950 pb-20 pt-10">
+      {/* ═══ PROPERTY — light plate ═══ */}
+      <div id={`${chapter.id}-property`} className="bg-ground pb-20 pt-24">
         <div className="shell">
-          <span className="chapter-tag text-ground/60">{t(PROPERTY.eyebrow)}</span>
-          <h3 className="mt-4 max-w-reading font-sans text-ground" style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', fontWeight: 600, lineHeight: 1.25 }}>
+          <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(PROPERTY.eyebrow)}</span>
+          </p>
+          <h3 className="mt-6 max-w-reading font-sans text-navy-900" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
             {t(PROPERTY.title)}
           </h3>
-          <p className="mt-6 max-w-reading text-lead text-ground/80">{t(PROPERTY.lead)}</p>
-          <Points intro={PROPERTY.listIntro} items={PROPERTY.items} tone="dark" />
+          <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(PROPERTY.lead)}</p>
+          <Points intro={PROPERTY.listIntro} items={PROPERTY.items} />
         </div>
       </div>
 
-      <div id={`${chapter.id}-compliance`} className="bg-navy-950 pb-[var(--space-chapter)] pt-10">
+      {/* ═══ COMPLIANCE — light plate ═══ */}
+      <div id={`${chapter.id}-compliance`} className="bg-ground-200 pb-[var(--space-chapter)] pt-24">
         <div className="shell">
-          <span className="chapter-tag text-ground/60">{t(COMPLIANCE.eyebrow)}</span>
-          <h3 className="mt-4 max-w-reading font-sans text-ground" style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', fontWeight: 600, lineHeight: 1.25 }}>
+          <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(COMPLIANCE.eyebrow)}</span>
+          </p>
+          <h3 className="mt-6 max-w-reading font-sans text-navy-900" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
             {t(COMPLIANCE.title)}
           </h3>
-          <p className="mt-6 max-w-reading text-lead text-ground/80">{t(COMPLIANCE.lead)}</p>
-          <Points intro={COMPLIANCE.listIntro} items={COMPLIANCE.items} tone="dark" />
+          <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(COMPLIANCE.lead)}</p>
+          <Points intro={COMPLIANCE.listIntro} items={COMPLIANCE.items} />
         </div>
       </div>
     </section>
-  );
-}
-
-function HotspotMarker({
-  hotspot,
-  active,
-  onSelect,
-  isRTL,
-}: {
-  hotspot: Hotspot;
-  active: boolean;
-  onSelect: () => void;
-  isRTL: boolean;
-}) {
-  const { t } = useLanguage();
-  const style: React.CSSProperties = { top: hotspot.top };
-  if (isRTL) style.right = hotspot.left;
-  else style.left = hotspot.left;
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={active}
-      aria-label={t(hotspot.label)}
-      className="group absolute z-10 outline-none"
-      style={style}
-    >
-      <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-full">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'absolute inset-0 rounded-full border transition-all',
-            active ? 'border-green bg-green/30' : 'border-green/60 bg-green/15',
-          )}
-        />
-        <span
-          aria-hidden="true"
-          className={cn('absolute inset-[-6px] rounded-full border border-green/50', active && 'animate-ping')}
-        />
-        <span className="relative h-2.5 w-2.5 rounded-full bg-green" />
-      </span>
-    </button>
   );
 }

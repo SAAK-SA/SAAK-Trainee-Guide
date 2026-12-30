@@ -62,10 +62,10 @@ export const CHAPTERS: readonly ChapterMeta[] = [
     titleAr: 'بيئة العمل',
     titleEn: 'The Work Environment',
     descAr:
-      'جولة في المنشأة: مناطق التصنيع، التجميع، الاختبار، وأماكن الاستراحة.',
+      'سلوكنا اليومي، والحفاظ على ممتلكات الشركة، والسياسات التي تنظّم العمل.',
     descEn:
-      'A tour through the facility: manufacturing, assembly, testing and quiet spaces.',
-    tone: 'navy',
+      'How we conduct ourselves, how we care for company property, and the policies that keep us aligned.',
+    tone: 'ivory',
     hero: 'workshop',
   },
   {

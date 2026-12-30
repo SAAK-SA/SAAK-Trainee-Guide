@@ -79,14 +79,13 @@ export function FloorPlan() {
     <div
       ref={containerRef}
       className={cn(
-        'relative isolate overflow-hidden rounded-md border border-navy-900/15 bg-ground',
-        isFullscreen && 'h-screen w-screen',
+        'relative isolate flex overflow-hidden rounded-md border border-navy-900/15 bg-ground',
+        isFullscreen ? 'h-screen w-screen' : 'h-[clamp(420px,74vh,780px)]',
       )}
-      style={{ minHeight: isFullscreen ? '100vh' : 540 }}
     >
       {/* Map canvas — pan via drag on wrapper */}
       <div
-        className={cn('relative h-full w-full select-none', dragging ? 'cursor-grabbing' : 'cursor-grab')}
+        className={cn('relative flex h-full w-full select-none items-center justify-center', dragging ? 'cursor-grabbing' : 'cursor-grab')}
         onPointerDown={beginPan}
         onPointerMove={movePan}
         onPointerUp={endPan}
@@ -94,6 +93,7 @@ export function FloorPlan() {
         style={{ padding: isFullscreen ? '24px' : '12px' }}
       >
         <div
+          className="flex h-full w-full items-center justify-center"
           style={{
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
             transformOrigin: '50% 50%',
@@ -104,7 +104,8 @@ export function FloorPlan() {
             viewBox={`0 0 ${IMG_W} ${IMG_H}`}
             role="group"
             aria-label={t({ en: 'Interactive floor plan', ar: 'مخطط المكان التفاعلي' })}
-            className="h-auto w-full"
+            preserveAspectRatio="xMidYMid meet"
+            className="h-full w-full"
           >
             {/* 1. Floor-plan image (measurements already removed) */}
             <image
@@ -134,11 +135,7 @@ export function FloorPlan() {
                     stroke={isSelected || isHovered ? c.active : c.stroke}
                     strokeWidth={isSelected ? 6 : isHovered ? 4 : 2.5}
                     style={{ transition: 'fill 180ms ease, stroke-width 150ms ease' }}
-                    className={cn(
-                      'cursor-pointer outline-none',
-                      // Pulse for emergency exit to draw attention
-                      h.kind === 'exit' && !isSelected && 'floor-plan-pulse',
-                    )}
+                    className="cursor-pointer outline-none"
                     role="button"
                     tabIndex={0}
                     aria-label={t(h.label)}
