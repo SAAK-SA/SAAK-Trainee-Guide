@@ -159,10 +159,14 @@ export function Checklists() {
             <section
               key={list.id}
               aria-label={t(list.title)}
-              className="flex flex-col gap-5 rounded-md bg-ground p-6"
+              className="group relative flex flex-col gap-5 overflow-hidden rounded-xl border border-navy-900/10 bg-ground p-7 transition-all duration-300 ease-editorial hover:-translate-y-1 hover:border-green/40 hover:shadow-[0_18px_40px_-22px_rgba(5,135,93,0.35)]"
             >
-              <header>
-                <h4 className="text-h2 text-navy-900">{t(list.title)}</h4>
+              <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-green/10 blur-xl transition-opacity duration-500 group-hover:bg-green/20" />
+              <header className="relative">
+                <span className="font-mono text-small font-semibold text-green" dir="ltr">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <h4 className="mt-1 text-h2 text-navy-900">{t(list.title)}</h4>
                 <p className="mt-1 text-small text-navy-900/60">{t(list.intro)}</p>
                 <div className="mt-4 flex items-center gap-3">
                   <div className="h-px flex-1 bg-navy-900/10">

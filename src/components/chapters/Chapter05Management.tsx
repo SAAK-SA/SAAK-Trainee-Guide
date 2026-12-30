@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
+import { cn } from '@/lib/cn';
 import { SignalField } from '@/components/visual/SignalField';
 import { Checklists } from './Checklists';
 import type { Localized } from '@/i18n/types';
@@ -249,16 +250,25 @@ function FaqRow({ item }: { item: FaqItem }) {
   const [open, setOpen] = useState(false);
   const panelId = `${item.id}-panel`;
   return (
-    <li className="overflow-hidden rounded-md border border-navy-900/10 bg-ground">
+    <li className={cn(
+      'overflow-hidden rounded-xl border bg-ground transition-all duration-300',
+      open ? 'border-green/40 shadow-[0_18px_40px_-24px_rgba(5,135,93,0.4)]' : 'border-navy-900/10 hover:border-green/30',
+    )}>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-4 px-6 py-5 text-start transition-colors hover:bg-ground-200/60"
+        className="flex w-full items-center justify-between gap-4 px-6 py-5 text-start transition-colors hover:bg-ground-200/50"
       >
         <span className="text-h3 text-navy-900">{t(item.question)}</span>
-        <span className="shrink-0 text-green" aria-hidden="true">
+        <span
+          className={cn(
+            'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all duration-300',
+            open ? 'bg-green text-ground' : 'bg-green/10 text-green',
+          )}
+          aria-hidden="true"
+        >
           {open ? <Minus className="h-5 w-5" strokeWidth={1.8} /> : <Plus className="h-5 w-5" strokeWidth={1.8} />}
         </span>
       </button>
