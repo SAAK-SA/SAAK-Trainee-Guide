@@ -59,57 +59,11 @@ export function Chapter05Management() {
       },
     },
     {
-      id: 'faq-tech',
-      question: { en: 'I have a technical problem.', ar: 'أواجه مشكلة تقنية.' },
-      answer: {
-        en: 'Describe the issue to your supervisor first; they decide whether to escalate to IT. Note what you were doing when the problem appeared — it helps the fix.',
-        ar: 'اشرح المشكلة لمشرفك أولًا ليقرر هل يحيلها لتقنية المعلومات، ودوّن ما كنت تقوم به عند ظهورها فذلك يساعد في الحل.',
-      },
-    },
-    {
       id: 'faq-task',
       question: { en: 'I do not understand an assigned task.', ar: 'لم أفهم المهمة المسندة إليَّ.' },
       answer: {
         en: 'Ask early rather than late. Write down your question, then speak to your supervisor — unclear instructions are usually faster to fix than a half-done task.',
         ar: 'اسأل مبكرًا لا متأخرًا. دوّن سؤالك وتحدث إلى مشرفك — توضيح التعليمات أسرع عادة من إعادة عمل غير مكتمل.',
-      },
-    },
-    {
-      id: 'faq-done',
-      question: { en: 'I finished my tasks early.', ar: 'أنهيت مهامي مبكرًا.' },
-      answer: {
-        en: 'Tell your supervisor and ask for the next piece of work. Use any spare time to review what you have done, read related material, or help your team where appropriate.',
-        ar: 'أخبر مشرفك واطلب المهمة التالية. استثمر الوقت في مراجعة ما أنجزته أو الاطلاع على مواد ذات صلة أو مساعدة فريقك عند الحاجة.',
-      },
-    },
-    {
-      id: 'faq-signature',
-      question: { en: 'I need my supervisor’s signature.', ar: 'أحتاج توقيع المشرف.' },
-      answer: {
-        en: 'Prepare the document fully, highlight where the signature is required, and give your supervisor enough lead time. Follow up politely rather than resending the document.',
-        ar: 'جهّز المستند بالكامل، وحدّد موضع التوقيع، وامنح مشرفك وقتًا كافيًا. تابع بأدب بدلًا من إعادة إرسال المستند.',
-      },
-    },
-    {
-      id: 'faq-university',
-      question: {
-        en: 'I need to submit a university report.',
-        ar: 'أحتاج تسليم تقرير جامعي.',
-      },
-      answer: {
-        en: 'Share the report template and deadline with your supervisor. Confirm with them what information from SAAK can appear in the report before you include it.',
-        ar: 'شارك مشرفك نموذج التقرير وموعد التسليم، واستوضح منه ما يمكن إدراجه من معلومات ساك قبل كتابته.',
-      },
-    },
-    {
-      id: 'faq-publish',
-      question: {
-        en: 'I want to publish my training experience on LinkedIn.',
-        ar: 'أريد نشر تجربتي التدريبية على لينكد إن.',
-      },
-      answer: {
-        en: 'Any post that mentions SAAK, its projects, clients or systems needs prior approval. Share your draft with your supervisor and wait for sign-off before publishing.',
-        ar: 'أي منشور يذكر ساك أو مشاريعها أو عملاءها أو أنظمتها يحتاج موافقة مسبقة. شارك مسودتك مع مشرفك وانتظر الموافقة قبل النشر.',
       },
     },
     {
@@ -129,17 +83,6 @@ export function Chapter05Management() {
       answer: {
         en: 'Do not try to fix it yourself. Tell the safety team or your supervisor straight away. The faster it is reported, the safer everyone stays.',
         ar: 'لا تحاول معالجته بنفسك. أبلغ فريق السلامة أو مشرفك فورًا. السرعة في الإبلاغ هي ما يحمي الجميع.',
-      },
-    },
-    {
-      id: 'faq-support',
-      question: {
-        en: 'I need help with my training experience.',
-        ar: 'أحتاج دعمًا بخصوص تجربتي التدريبية.',
-      },
-      answer: {
-        en: 'Reach out to your training coordinator — their contact details are in the final chapter. They are here to help, not to judge.',
-        ar: 'تواصل مع منسق التدريب — بياناته في الفصل الأخير. وجوده لمساندتك، لا لتقييمك.',
       },
     },
   ];

@@ -135,26 +135,37 @@ export function Chapter01Welcome() {
             {t(LEADERSHIP_TEAM.title)}
           </h3>
           <ul className="mt-14 grid list-none gap-8 p-0 md:grid-cols-3">
-            {LEADERSHIP_TEAM.members.map((m) => (
+            {LEADERSHIP_TEAM.members.map((m, i) => (
               <li
                 key={m.id}
-                className="group overflow-hidden rounded-xl border border-navy-900/10 bg-ground transition-all duration-300 ease-editorial hover:-translate-y-1.5 hover:border-green/40 hover:shadow-[0_22px_50px_-24px_rgba(5,135,93,0.35)]"
+                className="group relative overflow-hidden rounded-2xl border border-navy-900/10 bg-navy-950 text-ground shadow-[0_10px_30px_-18px_rgba(4,13,28,0.5)] transition-all duration-300 ease-editorial hover:-translate-y-2 hover:border-green/50 hover:shadow-[0_28px_60px_-24px_rgba(5,135,93,0.45)]"
               >
+                {/* Portrait on a deep brand gradient with a head glow */}
                 <div
                   className="relative aspect-[4/5] overflow-hidden"
-                  style={{ background: 'linear-gradient(170deg, rgba(25,61,112,0.10) 0%, rgba(5,135,93,0.08) 55%, rgba(25,61,112,0.14) 100%)' }}
+                  style={{ background: 'linear-gradient(180deg, #0A2140 0%, #07182F 55%, #04101F 100%)' }}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-[14%] h-40 w-40 -translate-x-1/2 rounded-full opacity-70 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+                    style={{ background: 'radial-gradient(circle, rgba(5,135,93,0.5) 0%, transparent 70%)' }}
+                  />
                   <img
                     src={`${base}${m.photo}`}
                     alt={t(m.name)}
                     loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover object-bottom"
+                    className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-green" />
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy-950 to-transparent" />
+                  <span className="absolute left-5 top-5 font-mono text-small font-semibold text-green/80" dir="ltr">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
                 </div>
-                <div className="p-6 text-center">
-                  <p className="chapter-tag text-green">{t(m.role)}</p>
-                  <p className="mt-2 font-sans text-h3 text-navy-900">{t(m.name)}</p>
+                {/* Caption */}
+                <div className="relative p-6 text-center">
+                  <span aria-hidden="true" className="mx-auto mb-4 block h-px w-12 bg-green" />
+                  <p className="font-sans text-[1.3rem] font-semibold text-ground">{t(m.name)}</p>
+                  <p className="mt-2 chapter-tag text-green">{t(m.role)}</p>
                 </div>
               </li>
             ))}

@@ -67,7 +67,7 @@ export const HOTSPOTS: Hotspot[] = [
   },
   {
     id: 'men-toilet',
-    rect: { x: 945, y: 150, w: 190, h: 195 },
+    rect: { x: 948, y: 242, w: 202, h: 103 },
     label: { en: "Men's Restroom", ar: 'دورة مياه الرجال' },
     body: { en: 'Restroom facilities for men.', ar: 'دورات مياه مخصّصة للرجال.' },
     legend: 'restrooms',
@@ -81,7 +81,7 @@ export const HOTSPOTS: Hotspot[] = [
   },
   {
     id: 'reception',
-    rect: { x: 610, y: 1120, w: 760, h: 285 },
+    rect: { x: 760, y: 1145, w: 740, h: 190 },
     label: { en: 'Reception', ar: 'الاستقبال' },
     body: { en: 'Where every visitor and trainee signs in. Your badge is issued here on day one.', ar: 'نقطة تسجيل كل زائر ومتدرب. تُستلم بطاقتك هنا في اليوم الأول.' },
     legend: 'reception',
@@ -102,7 +102,7 @@ export const HOTSPOTS: Hotspot[] = [
   },
   {
     id: 'lift',
-    rect: { x: 1858, y: 1140, w: 122, h: 175 },
+    rect: { x: 1705, y: 1148, w: 150, h: 105 },
     label: { en: 'Lift', ar: 'المصعد' },
     body: { en: 'Elevator serving all floors. Use the stairs during an emergency.', ar: 'المصعد يخدم جميع الطوابق. استخدم السلالم في حالات الطوارئ.' },
     legend: 'shared',
