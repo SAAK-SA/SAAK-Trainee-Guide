@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -83,32 +83,38 @@ export function IndexDrawer({ open, onClose }: IndexDrawerProps) {
               : 'translate-x-full',
         )}
       >
-        <header className="flex items-center justify-between px-8 pt-8 pb-5">
+        <header className="flex items-center justify-between px-8 pt-8 pb-6">
           <div>
-            <span className="eyebrow">{t({ en: 'Contents', ar: 'الفهرس' })}</span>
-            <h2 className="mt-2 text-h2">{t(REDESIGN_UI.productName)}</h2>
+            <span className="chapter-tag text-green">{t({ en: 'Contents', ar: 'الفهرس' })}</span>
+            <img
+              src={`${import.meta.env.BASE_URL}images/saak-wordmark.webp`}
+              alt={t(REDESIGN_UI.brandName)}
+              className="mt-3 h-7 w-auto"
+            />
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t(REDESIGN_UI.closeIndex)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-pill border border-navy-900/15 text-navy-900 transition-colors hover:border-green hover:text-green"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-pill border border-navy-900/15 text-navy-900 transition-colors hover:border-green hover:bg-green/8 hover:text-green"
           >
             <X className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
           </button>
         </header>
         <span className="hair mx-8" />
 
-        <ol className="m-0 flex-1 list-none overflow-y-auto px-8 py-6">
+        <ol className="m-0 flex-1 list-none overflow-y-auto px-6 py-6">
           {CHAPTERS.map((c) => (
-            <li key={c.id} className="border-b border-navy-900/8 last:border-b-0">
+            <li key={c.id}>
               <button
                 type="button"
                 onClick={() => jump(c.id)}
-                className="group flex w-full items-start gap-5 py-5 text-start transition-colors"
+                className="group flex w-full items-center gap-5 rounded-xl border border-transparent px-4 py-4 text-start transition-all duration-300 ease-editorial hover:border-green/30 hover:bg-green/[0.04]"
               >
-                <span className="chapter-tag w-10 shrink-0 pt-1">{c.index}</span>
-                <span className="flex-1">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-navy-900/5 font-mono text-small font-semibold text-green transition-colors duration-300 group-hover:bg-green group-hover:text-ground" dir="ltr">
+                  {c.index}
+                </span>
+                <span className="min-w-0 flex-1">
                   <span className="block text-h3 text-navy-900 transition-colors group-hover:text-green">
                     {t({ en: c.titleEn, ar: c.titleAr })}
                   </span>
@@ -116,10 +122,32 @@ export function IndexDrawer({ open, onClose }: IndexDrawerProps) {
                     {t({ en: c.descEn, ar: c.descAr })}
                   </span>
                 </span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'shrink-0 text-green opacity-0 transition-all duration-300 group-hover:opacity-100',
+                    isRTL ? 'group-hover:-translate-x-1' : 'group-hover:translate-x-1',
+                  )}
+                >
+                  {isRTL ? <ArrowLeft className="h-5 w-5" strokeWidth={1.8} /> : <ArrowRight className="h-5 w-5" strokeWidth={1.8} />}
+                </span>
               </button>
             </li>
           ))}
         </ol>
+
+        {/* Footer — work regulations link */}
+        <div className="border-t border-navy-900/10 px-8 py-6">
+          <a
+            href={`${import.meta.env.BASE_URL}work-regulations.pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-small font-semibold text-navy-900/75 transition-colors hover:text-green"
+          >
+            {isRTL ? <ArrowLeft className="h-4 w-4" strokeWidth={1.8} /> : <ArrowRight className="h-4 w-4" strokeWidth={1.8} />}
+            {t({ en: 'Work regulations (PDF)', ar: 'لائحة العمل (PDF)' })}
+          </a>
+        </div>
       </aside>
     </>
   );

@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { LanguageProvider } from '@/i18n/LanguageContext';
-import { ActiveChapterProvider, useActiveChapter } from '@/components/chrome/ActiveChapterContext';
+import { ActiveChapterProvider } from '@/components/chrome/ActiveChapterContext';
 import { useSmoothScroll } from '@/lib/useSmoothScroll';
 
 import { TopBar } from '@/components/chrome/TopBar';
@@ -29,9 +29,47 @@ import { Chapter06Completion } from '@/components/chapters/Chapter06Completion';
  * bar AND the chrome tone (navy chapter 03 flips to dark) all read
  * from it.
  */
+/**
+ * Reads the actual surface tone directly under the fixed chrome by
+ * sampling the element at the nav strip and walking up to the nearest
+ * [data-nav-tone]. This keeps the logo + rail legible whether the band
+ * under the bar is a dark plate or a light one, as the reader scrolls.
+ */
+function useToneUnderNav(): 'light' | 'dark' {
+  const [tone, setTone] = useState<'light' | 'dark'>('dark'); // landing starts dark
+  useEffect(() => {
+    let frame = 0;
+    const sample = () => {
+      frame = 0;
+      const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 64;
+      const x = window.innerWidth / 2;
+      // Sample just BELOW the fixed chrome so we read the band under the
+      // bar, not the bar itself (which would always be returned otherwise).
+      const y = navH + 12;
+      let el = document.elementFromPoint(x, y) as HTMLElement | null;
+      let next: 'light' | 'dark' = 'light';
+      while (el) {
+        const t = el.dataset?.navTone;
+        if (t === 'dark' || t === 'light') { next = t; break; }
+        el = el.parentElement;
+      }
+      setTone((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(sample); };
+    sample();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  return tone;
+}
+
 function Chrome({ onOpenIndex }: { onOpenIndex: () => void }) {
-  const { activeId } = useActiveChapter();
-  const tone: 'light' | 'dark' = activeId === 'environment' ? 'dark' : 'light';
+  const tone = useToneUnderNav();
   return (
     <>
       <TopBar onOpenIndex={onOpenIndex} tone={tone} />

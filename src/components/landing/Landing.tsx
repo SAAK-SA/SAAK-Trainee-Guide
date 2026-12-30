@@ -61,6 +61,7 @@ export function Landing({ onStart, onOpenIndex }: LandingProps) {
   return (
     <section
       id="top"
+      data-nav-tone="dark"
       aria-labelledby="landing-title"
       className="relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden text-ground on-dark"
       style={{ background: 'radial-gradient(1200px 800px at 70% 20%, #0A1F3B 0%, #05101F 55%, #03080F 100%)' }}

@@ -86,7 +86,8 @@ export function Chapter06Completion() {
       className="relative isolate w-full bg-ground"
     >
       {/* HERO — celebratory signal plate (the closing moment) */}
-      <div className="relative flex min-h-[72svh] w-full items-center overflow-hidden bg-navy-950 text-ground on-dark">
+      <div data-nav-tone="dark"
+        className="relative flex min-h-[72svh] w-full items-center overflow-hidden bg-navy-950 text-ground on-dark">
         <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'radial-gradient(1100px 700px at 65% 25%, #0A2342 0%, #06142A 55%, #040E1C 100%)' }} />
         <SignalField className="absolute inset-0 -z-10 opacity-60" color="#2C5490" pulseColor="#05875D" density={26000} />
         <div className="shell relative z-10 py-24">

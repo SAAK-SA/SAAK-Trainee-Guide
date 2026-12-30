@@ -78,6 +78,7 @@ export function Chapter01Welcome() {
       {/* ═══ B. LEADERSHIP — single dark cinematic plate ═══ */}
       <div
         id={`${chapter.id}-leadership`}
+        data-nav-tone="dark"
         className="relative overflow-hidden bg-navy-950 pb-28 pt-24 text-ground on-dark"
       >
         <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(135deg, #04101F 0%, #07182F 60%, #0A1F3B 100%)' }} />

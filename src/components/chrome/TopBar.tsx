@@ -34,8 +34,8 @@ export function TopBar({ onOpenIndex, tone = 'light' }: TopBarProps) {
   }, []);
 
   const isDark = tone === 'dark';
-  const brandColor = isDark ? 'text-green' : 'text-navy-900';
   const chromeColor = isDark ? 'text-ground/85' : 'text-navy-900/80';
+  const base = import.meta.env.BASE_URL;
 
   return (
     <header
@@ -74,13 +74,14 @@ export function TopBar({ onOpenIndex, tone = 'light' }: TopBarProps) {
           </button>
         </div>
 
-        {/* SAAK wordmark, inline-end edge */}
-        <a
-          href="#top"
-          aria-label={t(REDESIGN_UI.brandName)}
-          className={cn('text-[22px] font-bold tracking-[0.18em]', brandColor)}
-        >
-          SAAK
+        {/* SAAK logo, inline-end edge */}
+        <a href="#top" aria-label={t(REDESIGN_UI.brandName)} className="inline-flex items-center transition-opacity hover:opacity-80">
+          <img
+            src={`${base}images/${isDark ? 'saak-wordmark-white.webp' : 'saak-wordmark.webp'}`}
+            alt={t(REDESIGN_UI.brandName)}
+            className="h-7 w-auto md:h-8"
+            style={{ transition: 'opacity 240ms ease' }}
+          />
         </a>
       </div>
     </header>
