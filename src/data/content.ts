@@ -140,6 +140,33 @@ export const LEADERSHIP = {
   } satisfies Localized,
 } as const;
 
+/* ── Leadership team (names + photos) ──────────────────────────────────── */
+
+export const LEADERSHIP_TEAM = {
+  eyebrow: { en: 'Leadership', ar: 'القيادة' } satisfies Localized,
+  title: { en: 'The people leading SAAK.', ar: 'قيادة ساك الدولية.' } satisfies Localized,
+  members: [
+    {
+      id: 'chairman',
+      photo: 'images/team-chairman.webp',
+      name: { en: 'Mishal BinHethlain', ar: 'مشعل بن حثلين' } satisfies Localized,
+      role: { en: 'Chairman of the Board', ar: 'رئيس مجلس الإدارة' } satisfies Localized,
+    },
+    {
+      id: 'ceo',
+      photo: 'images/team-ceo.webp',
+      name: { en: 'Eng. Tariq Alshehri', ar: 'م. طارق الشهري' } satisfies Localized,
+      role: { en: 'Chief Executive Officer', ar: 'الرئيس التنفيذي' } satisfies Localized,
+    },
+    {
+      id: 'evp',
+      photo: 'images/team-evp.webp',
+      name: { en: 'Abdullah Alsammahi', ar: 'عبدالله السماحي' } satisfies Localized,
+      role: { en: 'Executive Vice President', ar: 'نائب الرئيس التنفيذي' } satisfies Localized,
+    },
+  ],
+} as const;
+
 /* ── About (02) ────────────────────────────────────────────────────────── */
 
 export const ABOUT = {

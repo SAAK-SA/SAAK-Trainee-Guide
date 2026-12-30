@@ -1,7 +1,7 @@
 import { ArrowDown } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
-import { ABOUT, VISION, LEADERSHIP } from '@/data/content';
+import { ABOUT, VISION, LEADERSHIP, LEADERSHIP_TEAM } from '@/data/content';
 import { cn } from '@/lib/cn';
 import { Beats } from './Beats';
 import { FloorPlan } from './FloorPlan';
@@ -79,7 +79,7 @@ export function Chapter01Welcome() {
       <div
         id={`${chapter.id}-leadership`}
         data-nav-tone="dark"
-        className="relative overflow-hidden bg-navy-950 pb-28 pt-24 text-ground on-dark"
+        className="relative overflow-hidden bg-navy-950 pb-20 pt-20 text-ground on-dark"
       >
         <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(135deg, #04101F 0%, #07182F 60%, #0A1F3B 100%)' }} />
         <SignalField className="absolute inset-0 -z-10 opacity-40" color="#2C5490" pulseColor="#05875D" density={32000} />
@@ -88,16 +88,19 @@ export function Chapter01Welcome() {
             <span className="inline-block h-px w-10 bg-green" />
             <span>{t(LEADERSHIP.eyebrow)}</span>
           </p>
-          <h3 className="mt-6 max-w-5xl font-sans text-ground" style={{ fontSize: 'clamp(1.8rem, 3.8vw, 2.8rem)', fontWeight: 500, lineHeight: 1.25, letterSpacing: '-0.012em' }}>
+          <h3 className="mt-5 max-w-5xl font-sans text-ground" style={{ fontSize: 'clamp(1.6rem, 3.4vw, 2.5rem)', fontWeight: 500, lineHeight: 1.25, letterSpacing: '-0.012em' }}>
             {t(LEADERSHIP.subtitle)}
           </h3>
-          <div className="mt-16 grid gap-10 lg:grid-cols-12">
+          <div className="mt-10 grid items-center gap-10 lg:grid-cols-12">
             <figure className={cn('lg:col-span-5', isRTL ? 'lg:order-2' : 'lg:order-1')}>
-              <div className="relative overflow-hidden rounded-md bg-navy-900/60" style={{ aspectRatio: '4/5' }}>
-                <img src={`${base}${LEADERSHIP.photo}`} alt={t(LEADERSHIP.name)} loading="lazy" className="h-full w-full object-cover" style={{ filter: 'contrast(1.05)' }} />
+              <div
+                className="relative mx-auto w-auto overflow-hidden rounded-md bg-navy-900/60"
+                style={{ aspectRatio: '4/5', maxHeight: 'min(54vh, 500px)' }}
+              >
+                <img src={`${base}${LEADERSHIP.photo}`} alt={t(LEADERSHIP.name)} loading="lazy" className="h-full w-full object-cover object-top" style={{ filter: 'contrast(1.05)' }} />
                 <BorderBeam size={110} duration={8} colorFrom="#05875D" colorTo="#19D084" borderWidth={1.5} />
               </div>
-              <figcaption className="mt-5">
+              <figcaption className="mt-5 text-center">
                 <p className="chapter-tag text-green">{t(LEADERSHIP.roleLabel)}</p>
                 <p className="mt-2 font-sans text-[1.25rem] font-semibold text-ground">{t(LEADERSHIP.name)}</p>
               </figcaption>
@@ -118,6 +121,44 @@ export function Chapter01Welcome() {
               </footer>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* ═══ B2. LEADERSHIP TEAM — chairman / CEO / EVP ═══ */}
+      <div className="bg-ground-200 pb-24 pt-24">
+        <div className="shell">
+          <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/60">
+            <span className="inline-block h-px w-10 bg-green" />
+            <span>{t(LEADERSHIP_TEAM.eyebrow)}</span>
+          </p>
+          <h3 className="mt-6 max-w-4xl font-sans text-navy-900" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
+            {t(LEADERSHIP_TEAM.title)}
+          </h3>
+          <ul className="mt-14 grid list-none gap-8 p-0 md:grid-cols-3">
+            {LEADERSHIP_TEAM.members.map((m) => (
+              <li
+                key={m.id}
+                className="group overflow-hidden rounded-xl border border-navy-900/10 bg-ground transition-all duration-300 ease-editorial hover:-translate-y-1.5 hover:border-green/40 hover:shadow-[0_22px_50px_-24px_rgba(5,135,93,0.35)]"
+              >
+                <div
+                  className="relative aspect-[4/5] overflow-hidden"
+                  style={{ background: 'linear-gradient(170deg, rgba(25,61,112,0.10) 0%, rgba(5,135,93,0.08) 55%, rgba(25,61,112,0.14) 100%)' }}
+                >
+                  <img
+                    src={`${base}${m.photo}`}
+                    alt={t(m.name)}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover object-bottom"
+                  />
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-green" />
+                </div>
+                <div className="p-6 text-center">
+                  <p className="chapter-tag text-green">{t(m.role)}</p>
+                  <p className="mt-2 font-sans text-h3 text-navy-900">{t(m.name)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
