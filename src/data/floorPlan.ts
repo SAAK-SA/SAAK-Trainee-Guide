@@ -86,6 +86,27 @@ export const HOTSPOTS: Hotspot[] = [
     body: { en: 'Where every visitor and trainee signs in. Your badge is issued here on day one.', ar: 'نقطة تسجيل كل زائر ومتدرب. تُستلم بطاقتك هنا في اليوم الأول.' },
     legend: 'reception',
   },
+  {
+    id: 'meeting-room',
+    rect: { x: 1560, y: 60, w: 340, h: 285 },
+    label: { en: 'Meeting Room', ar: 'قاعة الاجتماعات' },
+    body: { en: 'Room for team sessions, trainee briefings and visitor presentations.', ar: 'قاعة لجلسات الفرق وإحاطة المتدربين وعروض الزوار.' },
+    legend: 'shared',
+  },
+  {
+    id: 'stairs',
+    rect: { x: 180, y: 1120, w: 360, h: 285 },
+    label: { en: 'Stairs', ar: 'السلالم' },
+    body: { en: 'Staircase. Use the stairs in any emergency — never the lift.', ar: 'السلالم. استخدمها في أي حالة طوارئ، ولا تستخدم المصعد.' },
+    legend: 'shared',
+  },
+  {
+    id: 'lift',
+    rect: { x: 1858, y: 1140, w: 122, h: 175 },
+    label: { en: 'Lift', ar: 'المصعد' },
+    body: { en: 'Elevator serving all floors. Use the stairs during an emergency.', ar: 'المصعد يخدم جميع الطوابق. استخدم السلالم في حالات الطوارئ.' },
+    legend: 'shared',
+  },
 ];
 
 export const LEGEND: LegendItem[] = [
