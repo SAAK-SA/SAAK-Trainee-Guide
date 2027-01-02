@@ -4,7 +4,7 @@ import { CONDUCT, PROPERTY } from '@/data/content';
 import { Beats, Points } from './Beats';
 import { SignalField } from '@/components/visual/SignalField';
 import { CircuitPattern } from '@/components/visual/CircuitPattern';
-import { Clock } from 'lucide-react';
+import { AnimatedClock } from '@/components/visual/AnimatedClock';
 
 const chapter = CHAPTERS[2];
 
@@ -75,17 +75,13 @@ export function Chapter03Environment() {
           <p className="mt-8 max-w-reading text-lead text-ground/80">{t(CONDUCT.lead)}</p>
           <Beats items={CONDUCT.items} tone="dark" columns={3} />
 
-          <div className="mt-16 flex flex-col gap-6 overflow-hidden rounded-xl border border-white/15 bg-white/5 p-8 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-4">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-green/15 text-green ring-1 ring-green/25">
-                <Clock className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <div>
-                <span className="chapter-tag text-green">{t(CONDUCT.hoursLabel)}</span>
-                <p className="mt-1 text-h2 text-ground">{t(CONDUCT.hoursDays)}</p>
-              </div>
+          <div className="mt-16 flex flex-col items-center gap-8 overflow-hidden rounded-xl border border-white/15 bg-white/5 p-8 md:flex-row md:justify-between">
+            <div>
+              <span className="chapter-tag text-green">{t(CONDUCT.hoursLabel)}</span>
+              <p className="mt-2 text-h2 text-ground">{t(CONDUCT.hoursDays)}</p>
+              <p className="mt-2 font-mono text-lead text-ground/85" dir="ltr">{t(CONDUCT.hoursTime)}</p>
             </div>
-            <p className="font-mono text-lead text-ground/85" dir="ltr">{t(CONDUCT.hoursTime)}</p>
+            <AnimatedClock startHour={9} endHour={17} className="h-32 w-32 shrink-0 md:h-40 md:w-40" />
           </div>
         </div>
       </div>
