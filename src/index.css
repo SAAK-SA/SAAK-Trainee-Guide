@@ -202,3 +202,15 @@
 .animate-shine {
   animation: shine var(--duration, 14s) linear infinite;
 }
+
+/* ── Ken Burns — slow cinematic zoom for hero photography ─────────── */
+@keyframes ken-burns {
+  0%   { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.08) translate3d(0, -1.5%, 0); }
+}
+.animate-ken-burns {
+  animation: ken-burns 22s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns { animation: none; }
+}
