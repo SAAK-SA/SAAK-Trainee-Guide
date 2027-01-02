@@ -242,3 +242,11 @@
 @media (prefers-reduced-motion: reduce) {
   .values-signal, .values-reveal { animation: none; }
 }
+
+/* ── Confidentiality lock pulse ───────────────────────────────────── */
+@keyframes lock-pulse {
+  0%   { opacity: 0.7; transform: scale(0.6); transform-origin: 130px 164px; }
+  100% { opacity: 0; transform: scale(1.25); transform-origin: 130px 164px; }
+}
+.lock-pulse { animation: lock-pulse 1800ms ease-out 700ms infinite; }
+@media (prefers-reduced-motion: reduce) { .lock-pulse { animation: none; opacity: 0; } }

@@ -3,6 +3,7 @@ import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { SAFETY, CONFIDENTIALITY } from '@/data/content';
 import { Beats, Points } from './Beats';
 import { SignalField } from '@/components/visual/SignalField';
+import { ConfidentialityLock } from '@/components/visual/ConfidentialityLock';
 import { ShieldCheck, Lock } from 'lucide-react';
 
 const chapter = CHAPTERS[3];
@@ -100,10 +101,15 @@ export function Chapter04Safety() {
             <Lock className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
             <span className="chapter-tag text-green">{t(CONFIDENTIALITY.eyebrow)}</span>
           </span>
-          <h3 className="mt-6 max-w-reading font-sans text-ground" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
-            {t(CONFIDENTIALITY.title)}
-          </h3>
-          <p className="mt-8 max-w-reading text-lead text-ground/80">{t(CONFIDENTIALITY.lead)}</p>
+          <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+            <div>
+              <h3 className="mt-6 max-w-reading font-sans text-ground" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.015em' }}>
+                {t(CONFIDENTIALITY.title)}
+              </h3>
+              <p className="mt-8 max-w-reading text-lead text-ground/80">{t(CONFIDENTIALITY.lead)}</p>
+            </div>
+            <ConfidentialityLock className="mx-auto h-44 w-44 shrink-0 md:h-52 md:w-52" />
+          </div>
           <Points intro={CONFIDENTIALITY.listIntro} items={CONFIDENTIALITY.items} tone="dark" />
         </div>
       </div>

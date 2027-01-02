@@ -6,6 +6,7 @@ import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { cn } from '@/lib/cn';
 import { SignalField } from '@/components/visual/SignalField';
 import { CircuitPattern } from '@/components/visual/CircuitPattern';
+import { CertificateReveal } from '@/components/visual/CertificateReveal';
 import { Points, Facts } from './Beats';
 
 const chapter = CHAPTERS[5];
@@ -131,6 +132,7 @@ export function Chapter06Completion() {
           <h3 className="mt-4 max-w-reading text-h1 text-navy-900">{t(COMPLETION.title)}</h3>
           <span className="hair mt-8" />
           <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(COMPLETION.lead)}</p>
+          <CertificateReveal />
           <Points intro={COMPLETION.listIntro} items={COMPLETION.items} />
         </div>
       </div>

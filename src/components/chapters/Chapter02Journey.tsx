@@ -3,17 +3,9 @@ import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { STARTING, EXPERIENCE } from '@/data/content';
 import { Points } from './Beats';
 import { SignalField } from '@/components/visual/SignalField';
-import {
-  Building2, Users, Briefcase, Search, MessageSquare, Compass,
-  type LucideIcon,
-} from 'lucide-react';
+import { JourneyCompass } from '@/components/visual/JourneyCompass';
 
 const chapter = CHAPTERS[1];
-
-const STEP_ICONS: Record<string, LucideIcon> = {
-  building: Building2, users: Users, briefcase: Briefcase,
-  search: Search, message: MessageSquare,
-};
 
 /**
  * Chapter 02 — Your Training Journey (Version 3, elite · light register).
@@ -25,7 +17,7 @@ const STEP_ICONS: Record<string, LucideIcon> = {
  * moment, keeping the site varied rather than uniformly dark.
  */
 export function Chapter02Journey() {
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <section
@@ -91,33 +83,7 @@ export function Chapter02Journey() {
           </h3>
           <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(STARTING.lead)}</p>
 
-          <ol className="relative mt-16 list-none p-0">
-            {/* vertical trace line */}
-            <span
-              aria-hidden="true"
-              className={isRTL ? 'absolute bottom-6 top-6 right-[27px] w-px' : 'absolute bottom-6 top-6 left-[27px] w-px'}
-              style={{ background: 'linear-gradient(to bottom, #05875D, rgba(5,135,93,0.15))' }}
-            />
-            {STARTING.items.map((item, i) => {
-              const Icon = STEP_ICONS[item.icon] ?? Compass;
-              return (
-                <li key={item.id} className="relative flex gap-7 pb-14 last:pb-0">
-                  <div className="relative z-10 flex-shrink-0">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-green/30 bg-ground text-green shadow-sm">
-                      <Icon className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" />
-                    </span>
-                  </div>
-                  <div className="pt-1">
-                    <span className="font-mono text-small font-semibold text-green" dir="ltr">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <h4 className="mt-1 font-sans text-h2 text-navy-900">{t(item.title)}</h4>
-                    <p className="mt-3 max-w-reading text-lead text-navy-900/70">{t(item.body)}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <JourneyCompass items={STARTING.items} />
         </div>
       </div>
 
