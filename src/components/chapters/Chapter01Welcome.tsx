@@ -6,6 +6,8 @@ import { cn } from '@/lib/cn';
 import { Beats } from './Beats';
 import { FloorPlan } from './FloorPlan';
 import { SignalField } from '@/components/visual/SignalField';
+import { DraggableBadge } from '@/components/visual/DraggableBadge';
+import { ValuesCircuit } from '@/components/visual/ValuesCircuit';
 import { ShineBorder } from '@/components/magic/ShineBorder';
 import { BorderBeam } from '@/components/magic/BorderBeam';
 
@@ -73,20 +75,9 @@ export function Chapter01Welcome() {
             </a>
           </div>
 
-          {/* Hanging trainee ID badge */}
+          {/* Hanging trainee ID badge — draggable */}
           <div className="hidden lg:col-span-5 lg:flex lg:justify-center">
-            <div className="relative flex flex-col items-center">
-              <span aria-hidden="true" className="h-16 w-[3px] rounded-full bg-gradient-to-b from-navy-900/70 to-navy-900/30" />
-              <span aria-hidden="true" className="-mt-1 h-3 w-6 rounded-sm border border-navy-900/40 bg-ground" />
-              <div className="badge-sway origin-top">
-                <img
-                  src={`${base}images/trainee-id.webp`}
-                  alt={t({ en: 'SAAK trainee ID card', ar: 'بطاقة المتدرب في ساك' })}
-                  loading="lazy"
-                  className="w-[230px] rounded-2xl shadow-[0_28px_60px_-24px_rgba(4,13,28,0.6)]"
-                />
-              </div>
-            </div>
+            <DraggableBadge />
           </div>
         </div>
       </div>
@@ -241,7 +232,7 @@ export function Chapter01Welcome() {
             <span aria-hidden="true" className="inline-block h-6 w-1 bg-green" />
             {t(VISION.valuesLabel)}
           </h4>
-          <Beats items={VISION.values} columns={4} />
+          <ValuesCircuit items={VISION.values} />
         </div>
       </div>
 
