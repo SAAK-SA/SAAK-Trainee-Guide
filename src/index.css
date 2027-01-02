@@ -250,3 +250,11 @@
 }
 .lock-pulse { animation: lock-pulse 1800ms ease-out 700ms infinite; }
 @media (prefers-reduced-motion: reduce) { .lock-pulse { animation: none; opacity: 0; } }
+
+/* ── Safety gear gentle float ─────────────────────────────────────── */
+@keyframes safety-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+.safety-float { animation: safety-float 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .safety-float { animation: none; } }

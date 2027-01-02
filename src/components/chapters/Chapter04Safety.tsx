@@ -1,8 +1,9 @@
 import { useLanguage } from '@/i18n/LanguageContext';
 import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { SAFETY, CONFIDENTIALITY } from '@/data/content';
-import { Beats, Points } from './Beats';
+import { Points } from './Beats';
 import { SignalField } from '@/components/visual/SignalField';
+import { SafetyGear } from '@/components/visual/SafetyGear';
 import { ConfidentialityLock } from '@/components/visual/ConfidentialityLock';
 import { ShieldCheck, Lock } from 'lucide-react';
 
@@ -70,7 +71,7 @@ export function Chapter04Safety() {
             {t(SAFETY.title)}
           </h3>
           <p className="mt-8 max-w-reading text-lead text-navy-900/75">{t(SAFETY.lead)}</p>
-          <Beats items={SAFETY.items} columns={2} />
+          <SafetyGear items={SAFETY.items} />
         </div>
       </div>
 

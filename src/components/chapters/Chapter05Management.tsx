@@ -5,6 +5,7 @@ import { CHAPTERS, REDESIGN_UI } from '@/data/chapters';
 import { cn } from '@/lib/cn';
 import { SignalField } from '@/components/visual/SignalField';
 import { CircuitPattern } from '@/components/visual/CircuitPattern';
+import { TraineePortal } from '@/components/visual/TraineePortal';
 import { Checklists } from './Checklists';
 import type { Localized } from '@/i18n/types';
 
@@ -158,6 +159,24 @@ export function Chapter05Management() {
           </p>
 
           <Checklists />
+        </div>
+      </div>
+
+      {/* TRAINEE PORTAL */}
+      <div id={`${chapter.id}-portal`} className="bg-ground pb-24 pt-20">
+        <div className="shell">
+          <span className="chapter-tag">{t({ en: 'Section · Trainee Portal', ar: 'القسم · بوابة المتدرب' })}</span>
+          <h3 className="mt-4 max-w-reading text-h1 text-navy-900">
+            {t({ en: 'Everything in one portal.', ar: 'كل شيء في بوابة واحدة.' })}
+          </h3>
+          <span className="hair mt-8" />
+          <p className="mt-8 max-w-reading text-lead text-navy-900/75">
+            {t({
+              en: 'The trainee portal is where you follow your plan, submit reports and stay in touch. Explore its sections below.',
+              ar: 'بوابة المتدرب هي مكان متابعة خطتك، ورفع تقاريرك، والبقاء على تواصل. استعرض أقسامها أدناه.',
+            })}
+          </p>
+          <TraineePortal />
         </div>
       </div>
 
