@@ -214,3 +214,16 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-ken-burns { animation: none; }
 }
+
+/* ── Trainee ID badge gentle sway ─────────────────────────────────── */
+@keyframes badge-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+.badge-sway {
+  animation: badge-sway 6s ease-in-out infinite;
+  transform-origin: top center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-sway { animation: none; }
+}

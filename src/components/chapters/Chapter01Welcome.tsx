@@ -43,7 +43,7 @@ export function Chapter01Welcome() {
           style={{ background: 'radial-gradient(1000px 600px at 70% 40%, rgba(250,250,248,0) 0%, rgba(250,250,248,0.65) 70%, #FAFAF8 100%)' }}
         />
         <div className="shell relative z-10 grid w-full items-center gap-10 py-24 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-7">
             <p className="inline-flex items-center gap-3 text-label uppercase text-navy-900/70">
               <span className="inline-block h-px w-10 bg-green" />
               <span>{t(REDESIGN_UI.productName)}</span>
@@ -71,6 +71,22 @@ export function Chapter01Welcome() {
               <span>{t({ en: 'Begin with the leadership message', ar: 'ابدأ بكلمة القيادة' })}</span>
               <ArrowDown className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
             </a>
+          </div>
+
+          {/* Hanging trainee ID badge */}
+          <div className="hidden lg:col-span-5 lg:flex lg:justify-center">
+            <div className="relative flex flex-col items-center">
+              <span aria-hidden="true" className="h-16 w-[3px] rounded-full bg-gradient-to-b from-navy-900/70 to-navy-900/30" />
+              <span aria-hidden="true" className="-mt-1 h-3 w-6 rounded-sm border border-navy-900/40 bg-ground" />
+              <div className="badge-sway origin-top">
+                <img
+                  src={`${base}images/trainee-id.webp`}
+                  alt={t({ en: 'SAAK trainee ID card', ar: 'بطاقة المتدرب في ساك' })}
+                  loading="lazy"
+                  className="w-[230px] rounded-2xl shadow-[0_28px_60px_-24px_rgba(4,13,28,0.6)]"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
